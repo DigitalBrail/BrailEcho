@@ -73,7 +73,7 @@
 
                 <Grid x:Name="AssistantPage" Visibility="Collapsed">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
                         <TextBlock x:Name="MicrophoneStatus" Text="MICROPHONE OFF" Foreground="#8299B3" FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
                         <Button x:Name="MicrophoneButton" Content="Start listening" Click="MicrophoneButton_Click" DockPanel.Dock="Right" Background="#145C78" Margin="0" Padding="16,8"/>
                         <Button Content="Clear chat" Click="ClearChat_Click" DockPanel.Dock="Right" Background="#26394F" Margin="0,0,8,0" Padding="14,8"/>
