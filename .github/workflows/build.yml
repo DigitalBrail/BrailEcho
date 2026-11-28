@@ -2,7 +2,7 @@ name: Brail Echo CI & Release
 
 on:
   push:
-    branches: [ main, develop ]
+    branches: [ main, develop, release/v0.2.0 ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -81,7 +81,7 @@ jobs:
         run: |
           $iscc = "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe"
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
-          & $iscc "/DAppVersion=0.1.${{ github.run_number }}" "/DSourceDir=$((Resolve-Path 'artifacts/BrailEcho-win-x64').Path)" "installer/BrailEcho.iss"
+          & $iscc "/DAppVersion=0.2.${{ github.run_number }}" "/DSourceDir=$((Resolve-Path 'artifacts/BrailEcho-win-x64').Path)" "installer/BrailEcho.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
 
       - name: Add installer checksum
@@ -93,8 +93,8 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.${{ github.run_number }}
-          name: Brail Echo v0.1.${{ github.run_number }}
+          tag_name: v0.2.${{ github.run_number }}
+          name: Brail Echo v0.2.${{ github.run_number }}
           target_commitish: ${{ github.sha }}
           generate_release_notes: true
           make_latest: true

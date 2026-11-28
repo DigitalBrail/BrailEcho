@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 
 namespace BrailEcho.App.Services;
 
@@ -12,7 +13,7 @@ public sealed class CommandService
         {
             case "help":
             case "what can you do":
-                response = "I can open Calculator, Notepad, and your default browser, tell you the time or date, and chat through your configured AI provider.";
+                response = "I can open Calculator, Notepad, File Explorer, Task Manager, Windows Settings, your Downloads folder, or your default browser; tell you the time or date; and chat through your configured AI provider.";
                 return true;
             case "open calculator":
             case "calculator":
@@ -24,6 +25,30 @@ public sealed class CommandService
                 Start("notepad.exe");
                 response = "Opening Notepad.";
                 return true;
+            case "open file explorer":
+            case "file explorer":
+                Start("explorer.exe");
+                response = "Opening File Explorer.";
+                return true;
+            case "open task manager":
+            case "task manager":
+                Start("taskmgr.exe");
+                response = "Opening Task Manager.";
+                return true;
+            case "open settings":
+            case "windows settings":
+                Process.Start(new ProcessStartInfo("ms-settings:") { UseShellExecute = true });
+                response = "Opening Windows Settings.";
+                return true;
+            case "open downloads":
+            case "downloads folder":
+            {
+                var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+                if (!Directory.Exists(downloads)) Directory.CreateDirectory(downloads);
+                Process.Start(new ProcessStartInfo("explorer.exe", downloads) { UseShellExecute = true });
+                response = "Opening your Downloads folder.";
+                return true;
+            }
             case "open browser":
             case "open web browser":
                 Process.Start(new ProcessStartInfo("https://www.google.com") { UseShellExecute = true });
