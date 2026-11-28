@@ -17,6 +17,9 @@ public partial class MainWindow : Window
     private readonly CommandService _commands = new();
     private readonly WorkflowStore _workflowStore = new();
     private readonly ChatHistoryStore _chatHistoryStore = new();
+    private readonly ConversationStore _conversationStore = new();
+    private readonly ObservableCollection<ConversationSession> _conversations = [];
+    private ConversationSession? _activeConversation;
     private readonly AutomationService _automationService;
     private readonly ObservableCollection<AutomationWorkflow> _workflows = [];
     private readonly ObservableCollection<WorkflowStep> _workflowSteps = [];
@@ -24,40 +27,100 @@ public partial class MainWindow : Window
     private readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(90) };
     private readonly SpeechSynthesizer _speech = new();
     private SpeechRecognitionEngine? _recognizer;
+    private SpeechRecognitionEngine? _wakeRecognizer;
     private readonly ObservableCollection<ProviderProfile> _providers = [];
     private readonly List<ChatMessage> _history = [];
     private AppSettings _settings = new();
     private bool _sending;
+    private bool _loadingSettings;
+    private bool _shuttingDown;
 
     public MainWindow()
     {
         InitializeComponent();
         ProviderList.ItemsSource = _providers;
+        ConversationList.ItemsSource = _conversations;
         WorkflowList.ItemsSource = _workflows;
         WorkflowStepsList.ItemsSource = _workflowSteps;
         _automationService = new AutomationService(_commands);
         Loaded += (_, _) => LoadSettings();
-        Closed += (_, _) => { StopListening(); _speech.Dispose(); _httpClient.Dispose(); };
+        Closed += (_, _) => { _shuttingDown = true; StopWakeWordMonitor(); StopListening(); _speech.Dispose(); _httpClient.Dispose(); };
     }
 
     private void LoadSettings()
     {
+        _loadingSettings = true;
         _settings = _settingsStore.Load();
         foreach (var provider in _settings.Providers) _providers.Add(provider);
         foreach (var workflow in _workflowStore.Load()) _workflows.Add(workflow);
-        _history.AddRange(_chatHistoryStore.Load());
-        if (_history.Count > 0)
+        foreach (var conversation in _conversationStore.Load()) _conversations.Add(conversation);
+        if (_conversations.Count == 0)
         {
-            ChatMessages.Children.Clear();
-            foreach (var message in _history)
-                AddChatBubble(message.Role == "user" ? "YOU" : "BRAIL ECHO", message.Content, message.Role == "user");
+            var legacy = _chatHistoryStore.Load();
+            _activeConversation = new ConversationSession { Title = legacy.Count == 0 ? "New conversation" : "Imported conversation", Messages = legacy };
+            _conversations.Add(_activeConversation);
+            SaveConversations();
         }
+        else _activeConversation = _conversations.OrderByDescending(x => x.UpdatedAt).First();
+        _history.AddRange(_activeConversation.Messages);
+        ConversationList.SelectedItem = _activeConversation;
+        RenderCurrentConversation();
         SpeakResponsesCheck.IsChecked = _settings.SpeakResponses;
+        PushToTalkCheck.IsChecked = _settings.PushToTalkEnabled;
+        WakeWordCheck.IsChecked = _settings.WakeWordEnabled;
+        _loadingSettings = false;
         RefreshProviderStatus();
         if (_providers.Count > 0) ProviderList.SelectedIndex = 0;
+        if (_settings.WakeWordEnabled) StartWakeWordMonitor();
     }
 
     private void SaveSettings() => _settingsStore.Save(_settings);
+
+    private void SaveConversations()
+    {
+        if (_activeConversation is not null)
+        {
+            _activeConversation.Messages = _history.TakeLast(500).ToList();
+            _activeConversation.UpdatedAt = DateTimeOffset.Now;
+            if (_activeConversation.Title == "New conversation")
+            {
+                var first = _history.FirstOrDefault(m => m.Role == "user")?.Content;
+                if (!string.IsNullOrWhiteSpace(first)) _activeConversation.Title = first.Length > 42 ? first[..42] + "…" : first;
+            }
+        }
+        _conversationStore.Save(_conversations);
+        ConversationList.Items.Refresh();
+    }
+
+    private void RenderCurrentConversation()
+    {
+        ChatMessages.Children.Clear();
+        if (_history.Count == 0) AddChatBubble("BRAIL ECHO", "Hello! I'm ready. Configure an AI provider for cloud chat, or try a built-in local command.", false);
+        foreach (var message in _history) AddChatBubble(message.Role == "user" ? "YOU" : "BRAIL ECHO", message.Content, message.Role == "user");
+    }
+
+    private void NewConversation_Click(object sender, RoutedEventArgs e)
+    {
+        if (_sending) return;
+        SaveConversations();
+        var conversation = new ConversationSession();
+        _conversations.Insert(0, conversation);
+        _activeConversation = conversation;
+        _history.Clear();
+        ConversationList.SelectedItem = conversation;
+        RenderCurrentConversation();
+        PromptInput.Focus();
+    }
+
+    private void ConversationList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings || ConversationList.SelectedItem is not ConversationSession selected || ReferenceEquals(selected, _activeConversation)) return;
+        SaveConversations();
+        _activeConversation = selected;
+        _history.Clear();
+        _history.AddRange(selected.Messages);
+        RenderCurrentConversation();
+    }
 
     private ProviderProfile? ActiveProvider =>
         _providers.FirstOrDefault(p => p.Id == _settings.ActiveProviderId);
