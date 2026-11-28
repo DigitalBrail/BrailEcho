@@ -79,7 +79,7 @@ The current desktop foundation includes a branded WPF dashboard, an AI chat page
 - Make listening state visible; never record secretly.
 - Keep cloud processing opt-in and API credentials out of source control.
 
-See [SECURITY.md](SECURITY.md) for reporting guidance, [docs/BYOK.md](docs/BYOK.md) for API-key setup, and [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones.
+See [docs/BUILD-WINDOWS.md](docs/BUILD-WINDOWS.md) for Windows build instructions, [docs/BYOK.md](docs/BYOK.md) for API-key setup, [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones, and [SECURITY.md](SECURITY.md) for reporting guidance.
 
 ## Roadmap
 
