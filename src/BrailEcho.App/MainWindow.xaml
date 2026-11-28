@@ -75,7 +75,9 @@
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <DockPanel Grid.Row="0" Margin="0,0,0,12" LastChildFill="False">
                         <TextBlock x:Name="MicrophoneStatus" Text="MICROPHONE OFF" Foreground="#8299B3" FontSize="10" FontWeight="Bold" VerticalAlignment="Center"/>
-                        <Button x:Name="MicrophoneButton" Content="Start listening" Click="MicrophoneButton_Click" DockPanel.Dock="Right" Background="#145C78" Margin="0" Padding="16,8"/>
+                        <ComboBox x:Name="ConversationList" Width="190" Margin="0,0,8,0" DockPanel.Dock="Right" SelectionChanged="ConversationList_SelectionChanged" Background="#0C1420" Foreground="#F4F8FF" VerticalContentAlignment="Center"/>
+                        <Button Content="New chat +" Click="NewConversation_Click" DockPanel.Dock="Right" Background="#26394F" Margin="0,0,8,0" Padding="12,8"/>
+                        <Button x:Name="MicrophoneButton" Content="Start listening" Click="MicrophoneButton_Click" PreviewMouseLeftButtonDown="MicrophoneButton_PreviewMouseLeftButtonDown" PreviewMouseLeftButtonUp="MicrophoneButton_PreviewMouseLeftButtonUp" PreviewKeyDown="MicrophoneButton_PreviewKeyDown" PreviewKeyUp="MicrophoneButton_PreviewKeyUp" DockPanel.Dock="Right" Background="#145C78" Margin="0" Padding="16,8"/>
                         <Button Content="Clear chat" Click="ClearChat_Click" DockPanel.Dock="Right" Background="#26394F" Margin="0,0,8,0" Padding="14,8"/>
                     </DockPanel>
                     <Border Grid.Row="1" Background="{StaticResource PanelBrush}" CornerRadius="18" Padding="18" Margin="0,0,0,14">
@@ -178,8 +180,12 @@
                                 <TextBlock Text="PRIVACY &amp; SECURITY" FontSize="14" FontWeight="Bold"/>
                                 <TextBlock Text="API keys are encrypted with Windows DPAPI (CurrentUser). Provider metadata is stored locally in your user profile. Conversations currently remain in memory for this session." Foreground="#AFC0D4" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                 <CheckBox x:Name="SpeakResponsesCheck" Content="Speak assistant responses aloud" Foreground="#AFC0D4" Margin="0,18,0,0" Checked="SpeakResponsesChanged" Unchecked="SpeakResponsesChanged"/>
-                                <TextBlock Text="MICROPHONE" FontSize="14" FontWeight="Bold" Margin="0,24,0,0"/>
-                                <TextBlock Text="Voice input starts only when you select Start listening on the AI Assistant page. Recognition uses a Windows speech recognizer installed on this PC. Brail Echo does not listen in the background." Foreground="#AFC0D4" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                <TextBlock Text="MICROPHONE &amp; OFFLINE VOICE" FontSize="14" FontWeight="Bold" Margin="0,24,0,0"/>
+                                <CheckBox x:Name="PushToTalkCheck" Content="Push-to-talk (hold the microphone button or Space to speak)" Foreground="#AFC0D4" Margin="0,12,0,0" Checked="PushToTalkChanged" Unchecked="PushToTalkChanged"/>
+                                <CheckBox x:Name="WakeWordCheck" Content="Enable wake word: “Brail Echo”" Foreground="#AFC0D4" Margin="0,10,0,0" Checked="WakeWordChanged" Unchecked="WakeWordChanged"/>
+                                <TextBlock Text="Speech recognition runs locally through an installed Windows speech recognition language. Wake-word mode keeps the microphone active while enabled; the status indicator shows when listening is armed. Turn it off at any time here. Recognition availability and accuracy depend on the installed Windows language pack." Foreground="#AFC0D4" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                                <TextBlock Text="CONVERSATIONS" FontSize="14" FontWeight="Bold" Margin="0,24,0,0"/>
+                                <TextBlock Text="Create and switch between separate locally stored chats. Conversation content is encrypted at rest with Windows DPAPI for the current Windows user." Foreground="#AFC0D4" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                 <TextBlock Text="BUILD" FontSize="14" FontWeight="Bold" Margin="0,24,0,0"/>
                                 <TextBlock Text="Brail Echo • Windows desktop • Early development" Foreground="#AFC0D4" Margin="0,12,0,0"/>
                             </StackPanel>
