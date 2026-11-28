@@ -16,6 +16,7 @@ public partial class MainWindow : Window
     private readonly SecretStore _secretStore = new();
     private readonly CommandService _commands = new();
     private readonly WorkflowStore _workflowStore = new();
+    private readonly ChatHistoryStore _chatHistoryStore = new();
     private readonly AutomationService _automationService;
     private readonly ObservableCollection<AutomationWorkflow> _workflows = [];
     private readonly ObservableCollection<WorkflowStep> _workflowSteps = [];
@@ -44,6 +45,13 @@ public partial class MainWindow : Window
         _settings = _settingsStore.Load();
         foreach (var provider in _settings.Providers) _providers.Add(provider);
         foreach (var workflow in _workflowStore.Load()) _workflows.Add(workflow);
+        _history.AddRange(_chatHistoryStore.Load());
+        if (_history.Count > 0)
+        {
+            ChatMessages.Children.Clear();
+            foreach (var message in _history)
+                AddChatBubble(message.Role == "user" ? "YOU" : "BRAIL ECHO", message.Content, message.Role == "user");
+        }
         SpeakResponsesCheck.IsChecked = _settings.SpeakResponses;
         RefreshProviderStatus();
         if (_providers.Count > 0) ProviderList.SelectedIndex = 0;
@@ -220,14 +228,29 @@ public partial class MainWindow : Window
             var client = new OpenAiCompatibleClient(_httpClient);
             var answer = await client.SendAsync(provider, key, _history);
             _history.Add(ChatMessage.Assistant(answer));
+            _chatHistoryStore.Save(_history);
             AddChatBubble("BRAIL ECHO · " + provider.Model, answer, false);
             Speak(answer);
         }
         catch (Exception ex)
         {
+            if (_history.Count > 0 && _history[^1].Role == "user") _history.RemoveAt(_history.Count - 1);
             AddChatBubble("CONNECTION ERROR", ex.Message, false);
         }
         finally { _sending = false; }
+    }
+
+
+    private void ClearChat_Click(object sender, RoutedEventArgs e)
+    {
+        if (_history.Count == 0) return;
+        if (MessageBox.Show("Clear the saved AI conversation on this PC?", "Clear chat",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+
+        _history.Clear();
+        _chatHistoryStore.Clear();
+        ChatMessages.Children.Clear();
+        AddChatBubble("BRAIL ECHO", "Conversation cleared. What would you like to work on?", false);
     }
 
     private void AddChatBubble(string heading, string message, bool isUser)
