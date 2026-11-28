@@ -1,0 +1,26 @@
+# Brail Echo implementation roadmap
+
+## Working in the initial desktop foundation
+
+- WPF navigation and branded overview.
+- BYOK provider profiles with custom HTTPS endpoint and model.
+- Windows DPAPI encryption for API keys.
+- OpenAI Chat Completions-compatible chat client.
+- Basic allow-listed local commands: calculator, Notepad, browser, time, date, help.
+- Optional Windows speech output.
+- Session-only chat history.
+
+## Next implementation milestones
+
+1. Microphone selection, push-to-talk capture, and offline speech-to-text.
+2. Wake-word mode with a visible listening indicator and explicit privacy controls.
+3. Structured intent/action registry with confirmation gates for sensitive operations.
+4. Persistent chat history and user-configurable retention.
+5. Automation Studio: triggers, conditions, variables, actions, schedules, and execution history.
+6. Provider adapters for APIs with non-OpenAI request/response formats.
+7. Plugin SDK, permission declarations, and isolated plugin execution.
+8. Installer, signing, upgrade flow, crash reporting opt-in, and release validation.
+
+## Safety boundary
+
+Never pass model output or raw speech transcripts to a shell. Every computer action must map to a registered operation with typed parameters, validation, and risk-based confirmation.

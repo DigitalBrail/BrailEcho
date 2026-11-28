@@ -1,9 +1,233 @@
+using System.Collections.ObjectModel;
+using System.Net.Http;
+using System.Speech.Synthesis;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using BrailEcho.App.Models;
+using BrailEcho.App.Services;
+
 namespace BrailEcho.App;
 
-public partial class MainWindow : System.Windows.Window
+public partial class MainWindow : Window
 {
+    private readonly SettingsStore _settingsStore = new();
+    private readonly SecretStore _secretStore = new();
+    private readonly CommandService _commands = new();
+    private readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(90) };
+    private readonly SpeechSynthesizer _speech = new();
+    private readonly ObservableCollection<ProviderProfile> _providers = [];
+    private readonly List<ChatMessage> _history = [];
+    private AppSettings _settings = new();
+    private bool _sending;
+
     public MainWindow()
     {
         InitializeComponent();
+        ProviderList.ItemsSource = _providers;
+        Loaded += (_, _) => LoadSettings();
+        Closed += (_, _) => { _speech.Dispose(); _httpClient.Dispose(); };
+    }
+
+    private void LoadSettings()
+    {
+        _settings = _settingsStore.Load();
+        foreach (var provider in _settings.Providers) _providers.Add(provider);
+        RefreshProviderStatus();
+        if (_providers.Count > 0) ProviderList.SelectedIndex = 0;
+    }
+
+    private void SaveSettings() => _settingsStore.Save(_settings);
+
+    private ProviderProfile? ActiveProvider =>
+        _providers.FirstOrDefault(p => p.Id == _settings.ActiveProviderId);
+
+    private void RefreshProviderStatus()
+    {
+        var active = ActiveProvider;
+        ProviderStatus.Text = active is null ? "●  OFFLINE MODE" : $"●  {active.Name.ToUpperInvariant()}";
+        DashboardProvider.Text = active is null ? "Not configured" : $"{active.Name} · {active.Model}";
+    }
+
+    private void ShowPage(string page, string title, string subtitle)
+    {
+        OverviewPage.Visibility = page == "overview" ? Visibility.Visible : Visibility.Collapsed;
+        AssistantPage.Visibility = page == "assistant" ? Visibility.Visible : Visibility.Collapsed;
+        ActionsPage.Visibility = page == "actions" ? Visibility.Visible : Visibility.Collapsed;
+        ProvidersPage.Visibility = page == "providers" ? Visibility.Visible : Visibility.Collapsed;
+        SettingsPage.Visibility = page == "settings" ? Visibility.Visible : Visibility.Collapsed;
+        PageTitle.Text = title;
+        PageSubtitle.Text = subtitle;
+    }
+
+    private void Overview_Click(object sender, RoutedEventArgs e) => ShowPage("overview", "Overview", "Your private desktop assistant.");
+    private void Assistant_Click(object sender, RoutedEventArgs e) => ShowPage("assistant", "AI Assistant", "Chat with your configured model or run local commands.");
+    private void Actions_Click(object sender, RoutedEventArgs e) => ShowPage("actions", "Quick Actions", "A small set of safe, registered Windows actions.");
+    private void Providers_Click(object sender, RoutedEventArgs e) => ShowPage("providers", "API Providers", "Bring your own key. Choose your endpoint and model.");
+    private void Settings_Click(object sender, RoutedEventArgs e) => ShowPage("settings", "Settings", "Privacy, security, and application information.");
+
+    private void ProviderList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ProviderList.SelectedItem is not ProviderProfile provider) return;
+        ProviderName.Text = provider.Name;
+        ProviderUrl.Text = provider.BaseUrl;
+        ProviderModel.Text = provider.Model;
+        ProviderKey.Clear();
+        ProviderFeedback.Text = "Selected provider. Leave API key blank to keep its saved credential.";
+    }
+
+    private void SaveProvider_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var name = ProviderName.Text.Trim();
+            var url = ProviderUrl.Text.Trim();
+            var model = ProviderModel.Text.Trim();
+            if (name.Length == 0 || model.Length == 0 || !Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+                (uri.Scheme != Uri.UriSchemeHttps && uri.Host is not "localhost" and not "127.0.0.1"))
+                throw new InvalidOperationException("Enter a provider name, model, and valid HTTPS API URL (HTTP only for localhost).");
+
+            var selected = ProviderList.SelectedItem as ProviderProfile;
+            var provider = selected ?? new ProviderProfile();
+            provider.Name = name;
+            provider.BaseUrl = url.TrimEnd('/');
+            provider.Model = model;
+            if (!string.IsNullOrWhiteSpace(ProviderKey.Password))
+            {
+                if (string.IsNullOrWhiteSpace(provider.SecretId)) provider.SecretId = Guid.NewGuid().ToString("N");
+                _secretStore.Save(provider.SecretId, ProviderKey.Password);
+            }
+            else if (selected is null)
+            {
+                throw new InvalidOperationException("Enter an API key before saving a new provider.");
+            }
+
+            if (selected is null) _providers.Add(provider);
+            if (_settings.ActiveProviderId is null) _settings.ActiveProviderId = provider.Id;
+            SaveSettings();
+            ProviderList.SelectedItem = provider;
+            ProviderKey.Clear();
+            RefreshProviderStatus();
+            ProviderFeedback.Text = "Provider saved. Your API key is encrypted for this Windows user.";
+        }
+        catch (Exception ex) { ProviderFeedback.Text = ex.Message; }
+    }
+
+    private void ActivateProvider_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProviderList.SelectedItem is not ProviderProfile provider)
+        {
+            ProviderFeedback.Text = "Select a provider first.";
+            return;
+        }
+        _settings.ActiveProviderId = provider.Id;
+        SaveSettings();
+        RefreshProviderStatus();
+        ProviderFeedback.Text = $"{provider.Name} is now your active AI provider.";
+    }
+
+    private void DeleteProvider_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProviderList.SelectedItem is not ProviderProfile provider) return;
+        if (MessageBox.Show($"Delete {provider.Name} and its saved API key?", "Delete provider", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        _secretStore.Delete(provider.SecretId);
+        _providers.Remove(provider);
+        if (_settings.ActiveProviderId == provider.Id) _settings.ActiveProviderId = _providers.FirstOrDefault()?.Id;
+        SaveSettings();
+        RefreshProviderStatus();
+        ProviderFeedback.Text = "Provider deleted.";
+        ProviderKey.Clear();
+    }
+
+    private async void Send_Click(object sender, RoutedEventArgs e) => await SendPromptAsync();
+
+    private async void PromptInput_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            e.Handled = true;
+            await SendPromptAsync();
+        }
+    }
+
+    private async Task SendPromptAsync()
+    {
+        var prompt = PromptInput.Text.Trim();
+        if (_sending || prompt.Length == 0) return;
+        PromptInput.Clear();
+        AddChatBubble("YOU", prompt, true);
+
+        if (_commands.TryExecute(prompt, out var localResponse))
+        {
+            AddChatBubble("BRAIL ECHO", localResponse, false);
+            Speak(localResponse);
+            return;
+        }
+
+        var provider = ActiveProvider;
+        if (provider is null)
+        {
+            AddChatBubble("BRAIL ECHO", "No AI provider is active. Open API Providers to add your own API key. You can still use local commands such as “open calculator”, “open notepad”, “open browser”, “time”, and “help”.", false);
+            return;
+        }
+
+        _sending = true;
+        try
+        {
+            var key = _secretStore.Read(provider.SecretId);
+            if (string.IsNullOrWhiteSpace(key))
+                throw new InvalidOperationException("The saved API key is missing. Re-enter it in API Providers.");
+            _history.Add(ChatMessage.User(prompt));
+            var client = new OpenAiCompatibleClient(_httpClient);
+            var answer = await client.SendAsync(provider, key, _history);
+            _history.Add(ChatMessage.Assistant(answer));
+            AddChatBubble("BRAIL ECHO · " + provider.Model, answer, false);
+            Speak(answer);
+        }
+        catch (Exception ex)
+        {
+            AddChatBubble("CONNECTION ERROR", ex.Message, false);
+        }
+        finally { _sending = false; }
+    }
+
+    private void AddChatBubble(string heading, string message, bool isUser)
+    {
+        var border = new Border
+        {
+            Background = isUser ? System.Windows.Media.Brushes.DarkSlateBlue :
+                new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#17283B")),
+            CornerRadius = new CornerRadius(14),
+            Padding = new Thickness(16),
+            Margin = new Thickness(0, 0, 0, 12),
+            HorizontalAlignment = isUser ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+            MaxWidth = 760
+        };
+        var stack = new StackPanel();
+        stack.Children.Add(new TextBlock { Text = heading, Foreground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#64E7F2")), FontSize = 10, FontWeight = FontWeights.Bold });
+        stack.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), Foreground = System.Windows.Media.Brushes.White });
+        border.Child = stack;
+        ChatMessages.Children.Add(border);
+        ChatScroll.ScrollToEnd();
+    }
+
+    private void Speak(string text)
+    {
+        try { _speech.SpeakAsyncCancelAll(); _speech.SpeakAsync(text); }
+        catch { /* Speech output is optional; text remains available. */ }
+    }
+
+    private void Calculator_Click(object sender, RoutedEventArgs e) => RunLocal("open calculator");
+    private void Notepad_Click(object sender, RoutedEventArgs e) => RunLocal("open notepad");
+    private void Browser_Click(object sender, RoutedEventArgs e) => RunLocal("open browser");
+
+    private void RunLocal(string command)
+    {
+        try
+        {
+            _commands.TryExecute(command, out var response);
+            ActionFeedback.Text = response;
+        }
+        catch (Exception ex) { ActionFeedback.Text = ex.Message; }
     }
 }

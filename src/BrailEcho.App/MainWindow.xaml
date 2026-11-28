@@ -1,78 +1,148 @@
 <Window x:Class="BrailEcho.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Brail Echo"
-        Width="1100" Height="720"
-        MinWidth="850" MinHeight="560"
-        WindowStartupLocation="CenterScreen"
-        Background="{StaticResource WindowBrush}"
-        Foreground="#F4F8FF">
-    <Grid Margin="28">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <DockPanel Margin="0,0,0,24">
-            <StackPanel>
-                <TextBlock Text="BRAIL ECHO" FontSize="13" FontWeight="Bold"
-                           Foreground="{StaticResource AccentBrush}" />
-                <TextBlock Text="Your PC. Your Voice. Your Control."
-                           FontSize="25" FontWeight="SemiBold" Margin="0,6,0,0" />
-            </StackPanel>
-            <Border DockPanel.Dock="Right" Background="#17283B"
-                    CornerRadius="14" Padding="14,8" VerticalAlignment="Center">
-                <TextBlock Text="BASIC PROFILE  •  OFFLINE-FIRST"
-                           Foreground="#8FEFFF" FontSize="11" FontWeight="SemiBold" />
-            </Border>
-        </DockPanel>
-
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-            <Border Background="{StaticResource PanelBrush}" CornerRadius="22"
-                    Padding="28" Margin="0,0,18,0">
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="VOICE CENTER" Foreground="#8FA8C5"
-                               FontSize="12" FontWeight="Bold" />
-                    <TextBlock Text="Ready when you are." FontSize="30"
-                               FontWeight="SemiBold" Margin="0,14,0,8" />
-                    <TextBlock Text="The voice engine is not connected yet. This starter build does not listen or record audio."
-                               Foreground="#AABBD0" TextWrapping="Wrap" FontSize="14"
-                               MaxWidth="480" />
-                    <Button Content="Voice engine coming in Phase 2"
-                            IsEnabled="False" Margin="0,26,0,0" Padding="18,12"
-                            HorizontalAlignment="Left" />
+        Title="Brail Echo" Width="1240" Height="790" MinWidth="980" MinHeight="650"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource WindowBrush}" Foreground="#F4F8FF">
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="225"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <Border Grid.Column="0" Background="#0D1521" BorderBrush="#1D2B3D" BorderThickness="0,0,1,0">
+            <DockPanel Margin="18">
+                <StackPanel DockPanel.Dock="Top" Margin="0,8,0,28">
+                    <Image Source="/assets/Brail-Echo-Logo.png" Height="92" Width="92" Stretch="Uniform" HorizontalAlignment="Left"/>
+                    <TextBlock Text="BRAIL ECHO" FontSize="18" FontWeight="Bold" Margin="0,12,0,2"/>
+                    <TextBlock Text="Your PC. Your Voice. Your Control." Foreground="#7F94AE" FontSize="10" TextWrapping="Wrap"/>
                 </StackPanel>
-            </Border>
-            <StackPanel Grid.Column="1">
-                <Border Background="{StaticResource PanelBrush}" CornerRadius="18"
-                        Padding="20" Margin="0,0,0,14">
-                    <TextBlock Text="SYSTEM STATUS" FontWeight="Bold"
-                               Foreground="#8FA8C5" />
-                    <TextBlock Text="Application shell initialized"
-                               Margin="0,12,0,0" FontSize="15" />
-                    <TextBlock Text="Microphone: not accessed"
-                               Foreground="#AABBD0" Margin="0,6,0,0" />
-                </Border>
-                <Border Background="{StaticResource PanelBrush}" CornerRadius="18"
-                        Padding="20">
-                    <TextBlock Text="QUICK ACTIONS" FontWeight="Bold"
-                               Foreground="#8FA8C5" />
-                    <TextBlock Text="Command registry — planned"
-                               Margin="0,12,0,0" />
-                    <TextBlock Text="Automation Studio — planned"
-                               Margin="0,8,0,0" />
-                    <TextBlock Text="Local AI — optional, planned"
-                               Margin="0,8,0,0" />
-                </Border>
-            </StackPanel>
-        </Grid>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,20,0,0">
+                    <TextBlock Text="BRAIL STUDIO" Foreground="#60758E" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="Early access • Windows" Foreground="#60758E" FontSize="10" Margin="0,5,0,0"/>
+                </StackPanel>
+                <StackPanel>
+                    <Button Content="⌂   Overview" Click="Overview_Click" HorizontalContentAlignment="Left" Background="#17283B"/>
+                    <Button Content="✧   AI Assistant" Click="Assistant_Click" HorizontalContentAlignment="Left" Background="Transparent"/>
+                    <Button Content="⌘   Quick Actions" Click="Actions_Click" HorizontalContentAlignment="Left" Background="Transparent"/>
+                    <Button Content="⚿   API Providers" Click="Providers_Click" HorizontalContentAlignment="Left" Background="Transparent"/>
+                    <Button Content="⚙   Settings" Click="Settings_Click" HorizontalContentAlignment="Left" Background="Transparent"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
 
-        <TextBlock Grid.Row="2" Text="BRAIL STUDIO  •  EARLY DEVELOPMENT BUILD"
-                   Foreground="#61758E" FontSize="10" Margin="2,20,0,0" />
+        <Grid Grid.Column="1" Margin="30">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <DockPanel Grid.Row="0" Margin="0,0,0,24">
+                <StackPanel>
+                    <TextBlock x:Name="PageTitle" Text="Overview" FontSize="27" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="PageSubtitle" Text="Your private desktop assistant." Foreground="#91A5BE" Margin="0,5,0,0"/>
+                </StackPanel>
+                <Border DockPanel.Dock="Right" Background="#102A36" CornerRadius="14" Padding="13,8" VerticalAlignment="Center">
+                    <TextBlock x:Name="ProviderStatus" Text="●  OFFLINE MODE" Foreground="#64E7F2" FontSize="10" FontWeight="Bold"/>
+                </Border>
+            </DockPanel>
+
+            <Grid Grid.Row="1">
+                <ScrollViewer x:Name="OverviewPage" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Background="#10233A" CornerRadius="22" Padding="28" Margin="0,0,0,18">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="WELCOME TO BRAIL ECHO" Foreground="#66DFF4" FontWeight="Bold" FontSize="11"/>
+                                    <TextBlock Text="A smarter way to control your PC." FontSize="27" FontWeight="SemiBold" Margin="0,12,0,8"/>
+                                    <TextBlock Text="Chat with your AI provider, run safe local actions, and build toward hands-free automation." Foreground="#B5C8DD" TextWrapping="Wrap" MaxWidth="600"/>
+                                    <Button Content="Open AI Assistant  →" Click="Assistant_Click" HorizontalAlignment="Left" Margin="0,20,0,0"/>
+                                </StackPanel>
+                                <Image Grid.Column="1" Source="/assets/Brail-Echo-Logo.png" Stretch="Uniform" Width="145" Height="145"/>
+                            </Grid>
+                        </Border>
+                        <UniformGrid Columns="3" Margin="0,0,0,18">
+                            <Border Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="18" Margin="0,0,10,0">
+                                <StackPanel><TextBlock Text="AI PROVIDER" Foreground="#8299B3" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="DashboardProvider" Text="Not configured" FontSize="17" FontWeight="SemiBold" Margin="0,9,0,0"/></StackPanel>
+                            </Border>
+                            <Border Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="18" Margin="5,0">
+                                <StackPanel><TextBlock Text="LOCAL COMMANDS" Foreground="#8299B3" FontSize="10" FontWeight="Bold"/><TextBlock Text="Ready" FontSize="17" FontWeight="SemiBold" Margin="0,9,0,0"/></StackPanel>
+                            </Border>
+                            <Border Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="18" Margin="10,0,0,0">
+                                <StackPanel><TextBlock Text="MICROPHONE" Foreground="#8299B3" FontSize="10" FontWeight="Bold"/><TextBlock Text="Not accessed" FontSize="17" FontWeight="SemiBold" Margin="0,9,0,0"/></StackPanel>
+                            </Border>
+                        </UniformGrid>
+                        <Border Background="{StaticResource PanelBrush}" CornerRadius="18" Padding="22">
+                            <StackPanel><TextBlock Text="GET STARTED" FontSize="14" FontWeight="Bold"/><TextBlock Text="1. Add an API provider and save your key securely.&#10;2. Open AI Assistant and start a conversation.&#10;3. Try local commands such as “open calculator” or “what time is it”." Foreground="#AFC0D4" LineHeight="25" Margin="0,12,0,0"/></StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Grid x:Name="AssistantPage" Visibility="Collapsed">
+                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Border Background="{StaticResource PanelBrush}" CornerRadius="18" Padding="18" Margin="0,0,0,14">
+                        <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="ChatMessages">
+                                <Border Background="#17283B" CornerRadius="14" Padding="16" Margin="0,0,0,12" HorizontalAlignment="Left" MaxWidth="720">
+                                    <StackPanel><TextBlock Text="BRAIL ECHO" Foreground="#64E7F2" FontSize="10" FontWeight="Bold"/><TextBlock Text="Hello! I'm ready. Configure an AI provider for cloud chat, or try a built-in local command." TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <TextBox x:Name="PromptInput" MinHeight="48" MaxHeight="110" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0" KeyDown="PromptInput_KeyDown"/>
+                        <Button Grid.Column="1" Content="Send  ➤" Click="Send_Click" Margin="12,0,0,0" Padding="22,10"/>
+                    </Grid>
+                </Grid>
+
+                <ScrollViewer x:Name="ProvidersPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+                        <Border Background="{StaticResource PanelBrush}" CornerRadius="18" Padding="22" Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="API PROVIDER CONFIGURATION" FontWeight="Bold" FontSize="13"/>
+                                <TextBlock Text="Use your own API key. Keys are encrypted for your Windows account using DPAPI and are never written to the settings JSON." Foreground="#91A5BE" TextWrapping="Wrap" Margin="0,8,0,18"/>
+                                <TextBlock Text="Provider display name" Foreground="#AFC0D4"/><TextBox x:Name="ProviderName" Text="OpenAI"/>
+                                <TextBlock Text="API base URL" Foreground="#AFC0D4"/><TextBox x:Name="ProviderUrl" Text="https://api.openai.com/v1"/>
+                                <TextBlock Text="Model ID" Foreground="#AFC0D4"/><TextBox x:Name="ProviderModel" Text="gpt-4.1-mini"/>
+                                <TextBlock Text="API key" Foreground="#AFC0D4"/><PasswordBox x:Name="ProviderKey"/>
+                                <TextBlock Text="For OpenAI-compatible APIs, enter the provider's base URL and model. Leave the key empty when updating a provider to keep its existing key." Foreground="#7188A3" FontSize="11" TextWrapping="Wrap"/>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Content="Save provider" Click="SaveProvider_Click"/>
+                                    <Button Content="Use selected provider" Click="ActivateProvider_Click" Background="#145C78" Margin="10,5,0,5"/>
+                                    <Button Content="Delete selected" Click="DeleteProvider_Click" Background="#573044" Margin="10,5,0,5"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="ProviderFeedback" Foreground="#64E7F2" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Background="{StaticResource PanelBrush}" CornerRadius="18" Padding="22">
+                            <StackPanel><TextBlock Text="SAVED PROVIDERS" FontWeight="Bold" FontSize="13"/><ListBox x:Name="ProviderList" DisplayMemberPath="Name" Background="#0C1420" Foreground="#F4F8FF" BorderBrush="#2A3A50" Margin="0,12,0,0" Height="170" SelectionChanged="ProviderList_SelectionChanged"/></StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="ActionsPage" Visibility="Collapsed">
+                    <StackPanel MaxWidth="700" HorizontalAlignment="Left">
+                        <TextBlock Text="SAFE LOCAL ACTIONS" Foreground="#91A5BE" Margin="0,0,0,16"/>
+                        <Border Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="20">
+                            <StackPanel>
+                                <Button Content="Open Calculator" Click="Calculator_Click" HorizontalAlignment="Left"/>
+                                <Button Content="Open Notepad" Click="Notepad_Click" HorizontalAlignment="Left"/>
+                                <Button Content="Open default browser" Click="Browser_Click" HorizontalAlignment="Left"/>
+                                <TextBlock x:Name="ActionFeedback" Foreground="#64E7F2" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="Only registered, fixed actions are executed. Arbitrary prompt text is never passed to CMD or PowerShell." Foreground="#8299B3" TextWrapping="Wrap" Margin="0,14,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <ScrollViewer x:Name="SettingsPage" Visibility="Collapsed">
+                    <StackPanel MaxWidth="700" HorizontalAlignment="Left">
+                        <Border Background="{StaticResource PanelBrush}" CornerRadius="16" Padding="22">
+                            <StackPanel>
+                                <TextBlock Text="PRIVACY & SECURITY" FontSize="14" FontWeight="Bold"/>
+                                <TextBlock Text="API keys are encrypted with Windows DPAPI (CurrentUser). Provider metadata is stored locally in your user profile. Conversations currently remain in memory for this session." Foreground="#AFC0D4" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                <TextBlock Text="MICROPHONE" FontSize="14" FontWeight="Bold" Margin="0,24,0,0"/>
+                                <TextBlock Text="Microphone access is not implemented in this build. The app does not listen or record audio in the background." Foreground="#AFC0D4" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                <TextBlock Text="BUILD" FontSize="14" FontWeight="Bold" Margin="0,24,0,0"/>
+                                <TextBlock Text="Brail Echo • Windows desktop • Early development" Foreground="#AFC0D4" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Grid>
     </Grid>
 </Window>

@@ -3,12 +3,38 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <Color x:Key="WindowBackground">#080D18</Color>
-        <Color x:Key="PanelBackground">#111B2B</Color>
+        <Color x:Key="WindowBackground">#090D14</Color>
+        <Color x:Key="PanelBackground">#111A27</Color>
+        <Color x:Key="PanelAlt">#172334</Color>
         <Color x:Key="AccentBlue">#087BFF</Color>
         <Color x:Key="AccentCyan">#19D9F2</Color>
         <SolidColorBrush x:Key="WindowBrush" Color="{StaticResource WindowBackground}" />
         <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelBackground}" />
+        <SolidColorBrush x:Key="PanelAltBrush" Color="{StaticResource PanelAlt}" />
         <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentCyan}" />
+        <Style TargetType="Button">
+            <Setter Property="Foreground" Value="#F4F8FF"/>
+            <Setter Property="Background" Value="#087BFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="15,10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,5,0,5"/>
+        </Style>
+        <Style TargetType="TextBox">
+            <Setter Property="Foreground" Value="#F4F8FF"/>
+            <Setter Property="Background" Value="#0C1420"/>
+            <Setter Property="BorderBrush" Value="#2A3A50"/>
+            <Setter Property="Padding" Value="11,9"/>
+            <Setter Property="CaretBrush" Value="#19D9F2"/>
+            <Setter Property="Margin" Value="0,5,0,10"/>
+        </Style>
+        <Style TargetType="PasswordBox">
+            <Setter Property="Foreground" Value="#F4F8FF"/>
+            <Setter Property="Background" Value="#0C1420"/>
+            <Setter Property="BorderBrush" Value="#2A3A50"/>
+            <Setter Property="Padding" Value="11,9"/>
+            <Setter Property="Margin" Value="0,5,0,10"/>
+        </Style>
     </Application.Resources>
 </Application>
