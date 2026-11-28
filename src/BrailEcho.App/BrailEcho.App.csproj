@@ -9,6 +9,7 @@
     <RootNamespace>BrailEcho.App</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="..\\..\\assets\\Brail-Echo-Logo.png" Link="assets\\Brail-Echo-Logo.png" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
     <PackageReference Include="System.Speech" Version="10.0.0" />
   </ItemGroup>
