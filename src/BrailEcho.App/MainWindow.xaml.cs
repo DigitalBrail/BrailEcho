@@ -71,6 +71,7 @@ public partial class MainWindow : Window
         _loadingSettings = false;
         RefreshProviderStatus();
         if (_providers.Count > 0) ProviderList.SelectedIndex = 0;
+        MicrophoneButton.Content = _settings.PushToTalkEnabled ? "Hold to talk" : "Start listening";
         if (_settings.WakeWordEnabled) StartWakeWordMonitor();
     }
 
@@ -430,6 +431,7 @@ public partial class MainWindow : Window
 
     private void StartListening()
     {
+        StopWakeWordMonitor();
         try
         {
             var installed = SpeechRecognitionEngine.InstalledRecognizers();
