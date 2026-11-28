@@ -7,9 +7,7 @@ namespace BrailEcho.App.Services;
 /// <summary>Stores API credentials encrypted with Windows DPAPI for the current Windows user.</summary>
 public sealed class SecretStore
 {
-    private readonly string _directory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "BrailStudio", "BrailEcho", "secrets");
+    private readonly string _directory = Path.Combine(StoragePaths.RootDirectory, "secrets");
 
     public SecretStore() => Directory.CreateDirectory(_directory);
 
