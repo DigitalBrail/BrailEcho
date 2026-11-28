@@ -109,6 +109,7 @@ public partial class MainWindow : Window
         _activeConversation = conversation;
         _history.Clear();
         ConversationList.SelectedItem = conversation;
+        SaveConversations();
         RenderCurrentConversation();
         PromptInput.Focus();
     }
@@ -413,6 +414,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            StopWakeWordMonitor();
             WakeWordCheck.IsChecked = false;
             _settings.WakeWordEnabled = false;
             SaveSettings();
@@ -461,8 +463,8 @@ public partial class MainWindow : Window
                 MicrophoneStatus.Text = "MICROPHONE OFF";
                 if (_settings.WakeWordEnabled && !_shuttingDown) StartWakeWordMonitor();
             });
-            recognizer.RecognizeAsync(RecognizeMode.Multiple);
             _recognizer = recognizer;
+            recognizer.RecognizeAsync(RecognizeMode.Multiple);
             MicrophoneButton.Content = _settings.PushToTalkEnabled ? "Listening… release to stop" : "Stop listening";
             MicrophoneStatus.Text = _settings.PushToTalkEnabled ? "● PUSH TO TALK · RELEASE TO STOP" : "● LISTENING · CLICK STOP WHEN FINISHED";
             MicrophoneStatus.Foreground = new System.Windows.Media.SolidColorBrush(
