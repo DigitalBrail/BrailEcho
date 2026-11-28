@@ -243,7 +243,11 @@ public partial class MainWindow : Window
             };
             recognizer.RecognizeCompleted += (_, _) => Dispatcher.BeginInvoke(() =>
             {
-                if (_recognizer is null) MicrophoneStatus.Text = "MICROPHONE OFF";
+                if (!ReferenceEquals(_recognizer, recognizer)) return;
+                _recognizer = null;
+                recognizer.Dispose();
+                MicrophoneButton.Content = "Start listening";
+                MicrophoneStatus.Text = "MICROPHONE OFF";
             });
             recognizer.RecognizeAsync(RecognizeMode.Multiple);
             _recognizer = recognizer;
