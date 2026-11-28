@@ -12,7 +12,8 @@
         <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelBackground}" />
         <SolidColorBrush x:Key="PanelAltBrush" Color="{StaticResource PanelAlt}" />
         <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentCyan}" />
-        <FontFamily x:Key="BrandFont">Montserrat, Segoe UI</FontFamily>
+        <LinearGradientBrush x:Key="BrandGradient" StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#087BFF" Offset="0"/><GradientStop Color="#19D9F2" Offset="1"/></LinearGradientBrush>
+        <FontFamily x:Key="BrandFont">Montserrat</FontFamily>
         <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource BrandFont}"/></Style>
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="#F4F8FF"/>
