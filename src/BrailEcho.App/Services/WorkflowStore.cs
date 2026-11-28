@@ -7,9 +7,7 @@ namespace BrailEcho.App.Services;
 public sealed class WorkflowStore
 {
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
-    private readonly string _path = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "BrailStudio", "BrailEcho", "automations.json");
+    private readonly string _path = Path.Combine(StoragePaths.RootDirectory, "automations.json");
 
     public List<AutomationWorkflow> Load()
     {
