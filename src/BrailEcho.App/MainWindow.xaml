@@ -134,6 +134,7 @@
                             <StackPanel>
                                 <TextBlock Text="PRIVACY &amp; SECURITY" FontSize="14" FontWeight="Bold"/>
                                 <TextBlock Text="API keys are encrypted with Windows DPAPI (CurrentUser). Provider metadata is stored locally in your user profile. Conversations currently remain in memory for this session." Foreground="#AFC0D4" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                                <CheckBox x:Name="SpeakResponsesCheck" Content="Speak assistant responses aloud" Foreground="#AFC0D4" Margin="0,18,0,0" Checked="SpeakResponsesChanged" Unchecked="SpeakResponsesChanged"/>
                                 <TextBlock Text="MICROPHONE" FontSize="14" FontWeight="Bold" Margin="0,24,0,0"/>
                                 <TextBlock Text="Microphone access is not implemented in this build. The app does not listen or record audio in the background." Foreground="#AFC0D4" TextWrapping="Wrap" Margin="0,12,0,0"/>
                                 <TextBlock Text="BUILD" FontSize="14" FontWeight="Bold" Margin="0,24,0,0"/>
