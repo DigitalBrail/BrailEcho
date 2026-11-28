@@ -17,12 +17,18 @@ public sealed class SecretStore
     {
         if (string.IsNullOrWhiteSpace(secret)) throw new ArgumentException("API key cannot be empty.", nameof(secret));
         var clearBytes = Encoding.UTF8.GetBytes(secret.Trim());
-        var encrypted = ProtectedData.Protect(clearBytes, null, DataProtectionScope.CurrentUser);
-        var path = GetPath(id);
-        var temporary = path + ".tmp";
-        File.WriteAllBytes(temporary, encrypted);
-        File.Move(temporary, path, true);
-        CryptographicOperations.ZeroMemory(clearBytes);
+        try
+        {
+            var encrypted = ProtectedData.Protect(clearBytes, null, DataProtectionScope.CurrentUser);
+            var path = GetPath(id);
+            var temporary = path + ".tmp";
+            File.WriteAllBytes(temporary, encrypted);
+            File.Move(temporary, path, true);
+        }
+        finally
+        {
+            CryptographicOperations.ZeroMemory(clearBytes);
+        }
     }
 
     public string? Read(string id)
