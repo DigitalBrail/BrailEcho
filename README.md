@@ -81,7 +81,7 @@ dotnet build src/BrailEcho.App/BrailEcho.App.csproj -c Release
 dotnet run --project src/BrailEcho.App/BrailEcho.App.csproj
 ```
 
-The current desktop foundation includes a branded WPF dashboard, an AI chat page, configurable BYOK API providers, Windows DPAPI-protected API keys, OpenAI Chat Completions-compatible requests, allow-listed local actions, manually triggered Automation Studio workflows, and optional Windows speech input/output. Explicit start/stop microphone input through an installed Windows speech recognizer and optional speech output are implemented. A dedicated offline speech model, wake-word detection, scheduled and conditional automation triggers, and plugins remain in development.
+The current desktop foundation includes a branded WPF dashboard, an AI chat page with locally persisted DPAPI-encrypted conversation history, configurable BYOK API providers, Windows DPAPI-protected API keys, OpenAI Chat Completions-compatible requests, allow-listed local actions, manually triggered Automation Studio workflows, and optional Windows speech input/output. Explicit start/stop microphone input through an installed Windows speech recognizer and optional speech output are implemented. A dedicated offline speech model, wake-word detection, scheduled and conditional automation triggers, and plugins remain in development.
 
 ## Security principles
 
@@ -91,7 +91,7 @@ The current desktop foundation includes a branded WPF dashboard, an AI chat page
 - Make listening state visible; never record secretly.
 - Keep cloud processing opt-in and API credentials out of source control.
 
-See [docs/BUILD-WINDOWS.md](docs/BUILD-WINDOWS.md) for Windows build instructions, [docs/BYOK.md](docs/BYOK.md) for API-key setup, [docs/BRAND-IDENTITY.md](docs/BRAND-IDENTITY.md) for the official visual identity, [docs/AUTOMATION.md](docs/AUTOMATION.md) for workflow usage, [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones, and [SECURITY.md](SECURITY.md) for reporting guidance.
+See [docs/BUILD-WINDOWS.md](docs/BUILD-WINDOWS.md) for Windows build instructions, [docs/BYOK.md](docs/BYOK.md) for API-key setup, [docs/CHAT-HISTORY.md](docs/CHAT-HISTORY.md) for local conversation storage, [docs/BRAND-IDENTITY.md](docs/BRAND-IDENTITY.md) for the official visual identity, [docs/AUTOMATION.md](docs/AUTOMATION.md) for workflow usage, [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones, and [SECURITY.md](SECURITY.md) for reporting guidance.
 
 ## Roadmap
 
