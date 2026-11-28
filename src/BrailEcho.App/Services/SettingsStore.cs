@@ -7,9 +7,7 @@ namespace BrailEcho.App.Services;
 public sealed class SettingsStore
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
-    private readonly string _directory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "BrailStudio", "BrailEcho");
+    private readonly string _directory = StoragePaths.RootDirectory;
     private string FilePath => Path.Combine(_directory, "settings.json");
 
     public AppSettings Load()
