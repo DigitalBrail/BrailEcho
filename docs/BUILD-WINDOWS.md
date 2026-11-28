@@ -30,9 +30,20 @@ dotnet publish src/BrailEcho.App/BrailEcho.App.csproj `
 
 Run `artifacts\BrailEcho-win-x64\BrailEcho.exe`. A self-contained build includes the .NET runtime and does not require the .NET Desktop Runtime to be separately installed.
 
+## Build the guided installer locally
+
+Install [Inno Setup 6](https://jrsoftware.org/isinfo.php), publish the app as shown above, then run from the repository root:
+
+```powershell
+$source = (Resolve-Path "artifacts/BrailEcho-win-x64").Path
+& "${env:ProgramFiles(x86)}\\Inno Setup 6\\ISCC.exe" "/DAppVersion=0.1.0" "/DSourceDir=$source" "installer/BrailEcho.iss"
+```
+
+The installer is per-user (no administrator prompt), supports a custom application directory and a separate custom data directory, and creates Start Menu shortcuts. It stores settings, DPAPI-encrypted API keys, encrypted chat history, automation workflows, and plugin/cache/log folders under the selected data directory. Uninstall removes application files but preserves user data by default; the uninstaller asks before permanently deleting that data.
+
 ## GitHub Actions build
 
-Every push to `main` runs the Brail Echo Release Bot after build validation. The bot publishes a versioned GitHub Release containing `BrailEcho-win-x64.zip`, a SHA-256 checksum file, and generated release notes. Download the application from [GitHub Releases](https://github.com/DigitalBrail/BrailEcho/releases/latest); no Actions artifact download is needed. Pushes to `develop` and pull requests run build validation only. You can also start a release manually from **Actions → Brail Echo CI & Release → Run workflow** on the `main` branch.
+Every push to `main` runs the Brail Echo Release Bot after build validation. The bot publishes a versioned GitHub Release containing `BrailEcho-Setup-x64.exe` (guided installer), `BrailEcho-win-x64.zip` (portable build), a SHA-256 checksum file, and generated release notes. Download the application from [GitHub Releases](https://github.com/DigitalBrail/BrailEcho/releases/latest); no Actions artifact download is needed. Pushes to `develop` and pull requests run build validation only. You can also start a release manually from **Actions → Brail Echo CI & Release → Run workflow** on the `main` branch.
 
 ## Notes
 
