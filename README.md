@@ -69,7 +69,7 @@ dotnet build src/BrailEcho.App/BrailEcho.App.csproj -c Release
 dotnet run --project src/BrailEcho.App/BrailEcho.App.csproj
 ```
 
-The current desktop foundation includes a branded WPF dashboard, an AI chat page, configurable BYOK API providers, Windows DPAPI-protected API keys, OpenAI Chat Completions-compatible requests, allow-listed local actions, and optional speech output. Microphone capture, offline speech recognition, wake-word detection, Automation Studio, and plugins remain in development.
+The current desktop foundation includes a branded WPF dashboard, an AI chat page, configurable BYOK API providers, Windows DPAPI-protected API keys, OpenAI Chat Completions-compatible requests, allow-listed local actions, and optional speech output. Explicit start/stop microphone input through an installed Windows speech recognizer and optional speech output are implemented. A dedicated offline speech model, wake-word detection, Automation Studio, and plugins remain in development.
 
 ## Security principles
 
