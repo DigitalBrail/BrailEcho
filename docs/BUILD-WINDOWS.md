@@ -32,7 +32,7 @@ Run `artifacts\BrailEcho-win-x64\BrailEcho.exe`. A self-contained build includes
 
 ## GitHub Actions build
 
-Every push to `main` or `develop` builds the application. Pushes and manual workflow runs also publish a self-contained Windows x64 artifact named `BrailEcho-win-x64`. Open the repository's **Actions → Build → workflow run → Artifacts** to download it. Pull requests run the build validation but do not publish downloadable artifacts.
+Every push to `main` runs the Brail Echo Release Bot after build validation. The bot publishes a versioned GitHub Release containing `BrailEcho-win-x64.zip`, a SHA-256 checksum file, and generated release notes. Download the application from [GitHub Releases](https://github.com/DigitalBrail/BrailEcho/releases/latest); no Actions artifact download is needed. Pushes to `develop` and pull requests run build validation only. You can also start a release manually from **Actions → Brail Echo CI & Release → Run workflow** on the `main` branch.
 
 ## Notes
 
