@@ -1,0 +1,14 @@
+<Application x:Class="BrailEcho.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <Color x:Key="WindowBackground">#080D18</Color>
+        <Color x:Key="PanelBackground">#111B2B</Color>
+        <Color x:Key="AccentBlue">#087BFF</Color>
+        <Color x:Key="AccentCyan">#19D9F2</Color>
+        <SolidColorBrush x:Key="WindowBrush" Color="{StaticResource WindowBackground}" />
+        <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelBackground}" />
+        <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentCyan}" />
+    </Application.Resources>
+</Application>
