@@ -14,4 +14,6 @@ public sealed class AppSettings
     public List<ProviderProfile> Providers { get; set; } = [];
     public string? ActiveProviderId { get; set; }
     public bool SpeakResponses { get; set; } = true;
+    public bool PushToTalkEnabled { get; set; }
+    public bool WakeWordEnabled { get; set; }
 }
