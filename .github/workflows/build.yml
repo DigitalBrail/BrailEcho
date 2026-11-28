@@ -1,4 +1,4 @@
-name: Build
+name: Brail Echo CI & Release
 
 on:
   push:
@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   build:
+    name: Validate Windows build
     runs-on: windows-latest
     steps:
       - name: Check out source
@@ -28,15 +29,56 @@ jobs:
       - name: Build
         run: dotnet build src/BrailEcho.App/BrailEcho.App.csproj --configuration Release --no-restore
 
+  release:
+    name: Brail Echo Release Bot
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore src/BrailEcho.App/BrailEcho.App.csproj
+
       - name: Publish self-contained Windows x64 app
-        if: github.event_name != 'pull_request'
         run: dotnet publish src/BrailEcho.App/BrailEcho.App.csproj --configuration Release --runtime win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o artifacts/BrailEcho-win-x64
 
-      - name: Upload Windows build
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+      - name: Package release ZIP and checksum
+        shell: pwsh
+        run: |
+          @"
+          Brail Echo for Windows x64
+
+          1. Extract this ZIP file to a folder.
+          2. Run BrailEcho.exe.
+          3. Configure your preferred AI provider and API key in the Providers settings if you want online AI features.
+
+          This is a self-contained Windows x64 build. The .NET runtime does not need to be installed separately.
+          "@ | Set-Content -Path "artifacts/BrailEcho-win-x64/INSTALL.txt" -Encoding utf8
+
+          Compress-Archive -Path "artifacts/BrailEcho-win-x64/*" -DestinationPath "artifacts/BrailEcho-win-x64.zip" -CompressionLevel Optimal
+          $hash = (Get-FileHash "artifacts/BrailEcho-win-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  BrailEcho-win-x64.zip" | Set-Content -Path "artifacts/SHA256SUMS.txt" -Encoding ascii
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: BrailEcho-win-x64
-          path: artifacts/BrailEcho-win-x64/
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: v0.1.${{ github.run_number }}
+          name: Brail Echo v0.1.${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            artifacts/BrailEcho-win-x64.zip
+            artifacts/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
