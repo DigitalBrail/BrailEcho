@@ -8,7 +8,7 @@
 - OpenAI Chat Completions-compatible chat client.
 - Basic allow-listed local commands: calculator, Notepad, browser, time, date, help.
 - Optional Windows speech output.
-- Session-only chat history.
+- Persistent AI chat history encrypted with Windows DPAPI, restored on startup, with a user-controlled clear action.
 - Explicit start/stop speech input using an installed Windows speech recognizer; recognized text is placed in the composer for review before sending.
 - Optional Windows speech output with a saved on/off preference.
 - Automation Studio with locally saved, manually triggered sequences of allow-listed actions.
@@ -18,7 +18,7 @@
 1. Dedicated offline speech model, configurable microphone selection, and push-to-talk capture.
 2. Wake-word mode with a visible listening indicator and explicit privacy controls.
 3. Structured intent/action registry with confirmation gates for sensitive operations.
-4. Persistent chat history and user-configurable retention.
+4. User-configurable chat retention and multiple conversation sessions.
 5. Automation Studio expansion: triggers, conditions, variables, schedules, and execution history.
 6. Provider adapters for APIs with non-OpenAI request/response formats.
 7. Plugin SDK, permission declarations, and isolated plugin execution.
