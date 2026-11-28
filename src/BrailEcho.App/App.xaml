@@ -3,15 +3,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-        <Color x:Key="WindowBackground">#090D14</Color>
-        <Color x:Key="PanelBackground">#111A27</Color>
-        <Color x:Key="PanelAlt">#172334</Color>
+        <Color x:Key="WindowBackground">#05070B</Color>
+        <Color x:Key="PanelBackground">#0D121B</Color>
+        <Color x:Key="PanelAlt">#121B2A</Color>
         <Color x:Key="AccentBlue">#087BFF</Color>
         <Color x:Key="AccentCyan">#19D9F2</Color>
         <SolidColorBrush x:Key="WindowBrush" Color="{StaticResource WindowBackground}" />
         <SolidColorBrush x:Key="PanelBrush" Color="{StaticResource PanelBackground}" />
         <SolidColorBrush x:Key="PanelAltBrush" Color="{StaticResource PanelAlt}" />
         <SolidColorBrush x:Key="AccentBrush" Color="{StaticResource AccentCyan}" />
+        <FontFamily x:Key="BrandFont">Montserrat, Segoe UI</FontFamily>
+        <Style TargetType="TextBlock"><Setter Property="FontFamily" Value="{StaticResource BrandFont}"/></Style>
         <Style TargetType="Button">
             <Setter Property="Foreground" Value="#F4F8FF"/>
             <Setter Property="Background" Value="#087BFF"/>
