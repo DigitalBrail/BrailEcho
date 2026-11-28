@@ -109,6 +109,10 @@
                                     <ComboBoxItem Content="Open Calculator" Tag="open-calculator" IsSelected="True"/>
                                     <ComboBoxItem Content="Open Notepad" Tag="open-notepad"/>
                                     <ComboBoxItem Content="Open default browser" Tag="open-browser"/>
+                                    <ComboBoxItem Content="Open File Explorer" Tag="open-explorer"/>
+                                    <ComboBoxItem Content="Open Task Manager" Tag="open-task-manager"/>
+                                    <ComboBoxItem Content="Open Windows Settings" Tag="open-settings"/>
+                                    <ComboBoxItem Content="Open Downloads folder" Tag="open-downloads"/>
                                 </ComboBox>
                                 <Button Content="Add action to workflow" Click="AddWorkflowStep_Click" HorizontalAlignment="Left"/>
                                 <TextBlock Text="WORKFLOW STEPS" Foreground="#8299B3" FontWeight="Bold" FontSize="10" Margin="0,18,0,8"/>
