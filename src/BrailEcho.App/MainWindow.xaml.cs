@@ -59,9 +59,11 @@ public partial class MainWindow : Window
             var legacy = _chatHistoryStore.Load();
             _activeConversation = new ConversationSession { Title = legacy.Count == 0 ? "New conversation" : "Imported conversation", Messages = legacy };
             _conversations.Add(_activeConversation);
+            _history.AddRange(legacy);
             SaveConversations();
         }
         else _activeConversation = _conversations.OrderByDescending(x => x.UpdatedAt).First();
+        _history.Clear();
         _history.AddRange(_activeConversation.Messages);
         ConversationList.SelectedItem = _activeConversation;
         RenderCurrentConversation();
