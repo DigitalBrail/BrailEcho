@@ -11,6 +11,7 @@
 - Session-only chat history.
 - Explicit start/stop speech input using an installed Windows speech recognizer; recognized text is placed in the composer for review before sending.
 - Optional Windows speech output with a saved on/off preference.
+- Automation Studio with locally saved, manually triggered sequences of allow-listed actions.
 
 ## Next implementation milestones
 
@@ -18,7 +19,7 @@
 2. Wake-word mode with a visible listening indicator and explicit privacy controls.
 3. Structured intent/action registry with confirmation gates for sensitive operations.
 4. Persistent chat history and user-configurable retention.
-5. Automation Studio: triggers, conditions, variables, actions, schedules, and execution history.
+5. Automation Studio expansion: triggers, conditions, variables, schedules, and execution history.
 6. Provider adapters for APIs with non-OpenAI request/response formats.
 7. Plugin SDK, permission declarations, and isolated plugin execution.
 8. Installer, signing, upgrade flow, crash reporting opt-in, and release validation.
