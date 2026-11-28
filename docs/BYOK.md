@@ -6,9 +6,10 @@ Brail Echo supports user-supplied API credentials through configurable OpenAI Ch
 
 1. Open **API Providers** in the desktop app.
 2. Enter a display name, HTTPS base URL, model identifier, and API key.
-3. Save the provider.
-4. Select it and choose **Use selected provider**.
-5. Open AI Assistant and send a message.
+3. Use **Test connection** to validate the endpoint, model, and key (this sends a small test request and may incur provider usage charges).
+4. Save the provider.
+5. Select it and choose **Use selected provider**.
+6. Open AI Assistant and send a message.
 
 The default endpoint is `https://api.openai.com/v1`. Custom OpenAI-compatible services can be configured by entering their base URL and model ID. The client appends `/chat/completions` unless that path is already present.
 
