@@ -41,11 +41,13 @@ public sealed class CommandService
                 return true;
             case "open downloads":
             case "downloads folder":
+            {
                 var downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
                 if (!Directory.Exists(downloads)) Directory.CreateDirectory(downloads);
                 Process.Start(new ProcessStartInfo("explorer.exe", downloads) { UseShellExecute = true });
                 response = "Opening your Downloads folder.";
                 return true;
+            }
             case "open browser":
             case "open web browser":
                 Process.Start(new ProcessStartInfo("https://www.google.com") { UseShellExecute = true });
