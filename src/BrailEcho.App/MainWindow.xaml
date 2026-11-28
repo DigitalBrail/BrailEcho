@@ -1,0 +1,78 @@
+<Window x:Class="BrailEcho.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Brail Echo"
+        Width="1100" Height="720"
+        MinWidth="850" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBrush}"
+        Foreground="#F4F8FF">
+    <Grid Margin="28">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <DockPanel Margin="0,0,0,24">
+            <StackPanel>
+                <TextBlock Text="BRAIL ECHO" FontSize="13" FontWeight="Bold"
+                           Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="Your PC. Your Voice. Your Control."
+                           FontSize="25" FontWeight="SemiBold" Margin="0,6,0,0" />
+            </StackPanel>
+            <Border DockPanel.Dock="Right" Background="#17283B"
+                    CornerRadius="14" Padding="14,8" VerticalAlignment="Center">
+                <TextBlock Text="BASIC PROFILE  •  OFFLINE-FIRST"
+                           Foreground="#8FEFFF" FontSize="11" FontWeight="SemiBold" />
+            </Border>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border Background="{StaticResource PanelBrush}" CornerRadius="22"
+                    Padding="28" Margin="0,0,18,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="VOICE CENTER" Foreground="#8FA8C5"
+                               FontSize="12" FontWeight="Bold" />
+                    <TextBlock Text="Ready when you are." FontSize="30"
+                               FontWeight="SemiBold" Margin="0,14,0,8" />
+                    <TextBlock Text="The voice engine is not connected yet. This starter build does not listen or record audio."
+                               Foreground="#AABBD0" TextWrapping="Wrap" FontSize="14"
+                               MaxWidth="480" />
+                    <Button Content="Voice engine coming in Phase 2"
+                            IsEnabled="False" Margin="0,26,0,0" Padding="18,12"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
+            </Border>
+            <StackPanel Grid.Column="1">
+                <Border Background="{StaticResource PanelBrush}" CornerRadius="18"
+                        Padding="20" Margin="0,0,0,14">
+                    <TextBlock Text="SYSTEM STATUS" FontWeight="Bold"
+                               Foreground="#8FA8C5" />
+                    <TextBlock Text="Application shell initialized"
+                               Margin="0,12,0,0" FontSize="15" />
+                    <TextBlock Text="Microphone: not accessed"
+                               Foreground="#AABBD0" Margin="0,6,0,0" />
+                </Border>
+                <Border Background="{StaticResource PanelBrush}" CornerRadius="18"
+                        Padding="20">
+                    <TextBlock Text="QUICK ACTIONS" FontWeight="Bold"
+                               Foreground="#8FA8C5" />
+                    <TextBlock Text="Command registry — planned"
+                               Margin="0,12,0,0" />
+                    <TextBlock Text="Automation Studio — planned"
+                               Margin="0,8,0,0" />
+                    <TextBlock Text="Local AI — optional, planned"
+                               Margin="0,8,0,0" />
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Text="BRAIL STUDIO  •  EARLY DEVELOPMENT BUILD"
+                   Foreground="#61758E" FontSize="10" Margin="2,20,0,0" />
+    </Grid>
+</Window>
