@@ -15,6 +15,11 @@ public partial class MainWindow : Window
     private readonly SettingsStore _settingsStore = new();
     private readonly SecretStore _secretStore = new();
     private readonly CommandService _commands = new();
+    private readonly WorkflowStore _workflowStore = new();
+    private readonly AutomationService _automationService;
+    private readonly ObservableCollection<AutomationWorkflow> _workflows = [];
+    private readonly ObservableCollection<WorkflowStep> _workflowSteps = [];
+    private AutomationWorkflow? _editingWorkflow;
     private readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(90) };
     private readonly SpeechSynthesizer _speech = new();
     private SpeechRecognitionEngine? _recognizer;
@@ -27,6 +32,9 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         ProviderList.ItemsSource = _providers;
+        WorkflowList.ItemsSource = _workflows;
+        WorkflowStepsList.ItemsSource = _workflowSteps;
+        _automationService = new AutomationService(_commands);
         Loaded += (_, _) => LoadSettings();
         Closed += (_, _) => { StopListening(); _speech.Dispose(); _httpClient.Dispose(); };
     }
@@ -35,6 +43,7 @@ public partial class MainWindow : Window
     {
         _settings = _settingsStore.Load();
         foreach (var provider in _settings.Providers) _providers.Add(provider);
+        foreach (var workflow in _workflowStore.Load()) _workflows.Add(workflow);
         SpeakResponsesCheck.IsChecked = _settings.SpeakResponses;
         RefreshProviderStatus();
         if (_providers.Count > 0) ProviderList.SelectedIndex = 0;
@@ -58,6 +67,7 @@ public partial class MainWindow : Window
         AssistantPage.Visibility = page == "assistant" ? Visibility.Visible : Visibility.Collapsed;
         ActionsPage.Visibility = page == "actions" ? Visibility.Visible : Visibility.Collapsed;
         ProvidersPage.Visibility = page == "providers" ? Visibility.Visible : Visibility.Collapsed;
+        AutomationPage.Visibility = page == "automation" ? Visibility.Visible : Visibility.Collapsed;
         SettingsPage.Visibility = page == "settings" ? Visibility.Visible : Visibility.Collapsed;
         PageTitle.Text = title;
         PageSubtitle.Text = subtitle;
@@ -67,6 +77,7 @@ public partial class MainWindow : Window
     private void Assistant_Click(object sender, RoutedEventArgs e) => ShowPage("assistant", "AI Assistant", "Chat with your configured model or run local commands.");
     private void Actions_Click(object sender, RoutedEventArgs e) => ShowPage("actions", "Quick Actions", "A small set of safe, registered Windows actions.");
     private void Providers_Click(object sender, RoutedEventArgs e) => ShowPage("providers", "API Providers", "Bring your own key. Choose your endpoint and model.");
+    private void Automation_Click(object sender, RoutedEventArgs e) => ShowPage("automation", "Automation Studio", "Build and run safe, local action sequences.");
     private void Settings_Click(object sender, RoutedEventArgs e) => ShowPage("settings", "Settings", "Privacy, security, and application information.");
 
     private void ProviderList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -283,6 +294,81 @@ public partial class MainWindow : Window
             MicrophoneStatus.Foreground = new System.Windows.Media.SolidColorBrush(
                 (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#8299B3"));
         }
+    }
+
+
+    private void WorkflowList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (WorkflowList.SelectedItem is not AutomationWorkflow workflow) return;
+        _editingWorkflow = workflow;
+        WorkflowName.Text = workflow.Name;
+        _workflowSteps.Clear();
+        foreach (var step in workflow.Steps) _workflowSteps.Add(new WorkflowStep { ActionId = step.ActionId, Name = step.Name });
+        WorkflowFeedback.Text = $"Editing {workflow.Name}.";
+    }
+
+    private void NewWorkflow_Click(object sender, RoutedEventArgs e)
+    {
+        _editingWorkflow = null;
+        WorkflowList.SelectedItem = null;
+        WorkflowName.Text = "New workflow";
+        _workflowSteps.Clear();
+        WorkflowFeedback.Text = "Add one or more actions, then save your workflow.";
+    }
+
+    private void AddWorkflowStep_Click(object sender, RoutedEventArgs e)
+    {
+        if (AutomationActionPicker.SelectedItem is not ComboBoxItem item || item.Tag is not string actionId) return;
+        var name = item.Content?.ToString() ?? actionId;
+        _workflowSteps.Add(new WorkflowStep { ActionId = actionId, Name = name });
+    }
+
+    private void SaveWorkflow_Click(object sender, RoutedEventArgs e)
+    {
+        var name = WorkflowName.Text.Trim();
+        if (name.Length == 0) { WorkflowFeedback.Text = "Enter a workflow name."; return; }
+        if (_workflowSteps.Count == 0) { WorkflowFeedback.Text = "Add at least one action before saving."; return; }
+        if (_editingWorkflow is null)
+        {
+            _editingWorkflow = new AutomationWorkflow();
+            _workflows.Add(_editingWorkflow);
+        }
+        _editingWorkflow.Name = name;
+        _editingWorkflow.Steps = _workflowSteps.Select(s => new WorkflowStep { ActionId = s.ActionId, Name = s.Name }).ToList();
+        _workflowStore.Save(_workflows);
+        WorkflowList.Items.Refresh();
+        WorkflowList.SelectedItem = _editingWorkflow;
+        WorkflowFeedback.Text = "Workflow saved locally.";
+    }
+
+    private void RunWorkflow_Click(object sender, RoutedEventArgs e)
+    {
+        if (_editingWorkflow is null)
+        {
+            SaveWorkflow_Click(sender, e);
+            if (_editingWorkflow is null) return;
+        }
+        try
+        {
+            _editingWorkflow.Name = WorkflowName.Text.Trim();
+            _editingWorkflow.Steps = _workflowSteps.Select(s => new WorkflowStep { ActionId = s.ActionId, Name = s.Name }).ToList();
+            _workflowStore.Save(_workflows);
+            var results = _automationService.Run(_editingWorkflow.Steps);
+            WorkflowFeedback.Text = "Completed: " + string.Join(" ", results);
+        }
+        catch (Exception ex) { WorkflowFeedback.Text = "Workflow stopped: " + ex.Message; }
+    }
+
+    private void DeleteWorkflow_Click(object sender, RoutedEventArgs e)
+    {
+        if (WorkflowList.SelectedItem is not AutomationWorkflow workflow) return;
+        if (MessageBox.Show($"Delete workflow '{workflow.Name}'?", "Delete workflow", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        _workflows.Remove(workflow);
+        if (_editingWorkflow?.Id == workflow.Id) _editingWorkflow = null;
+        _workflowStore.Save(_workflows);
+        _workflowSteps.Clear();
+        WorkflowName.Text = "New workflow";
+        WorkflowFeedback.Text = "Workflow deleted.";
     }
 
     private void Speak(string text)
