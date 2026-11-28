@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/Brail-Echo-Logo.svg" alt="Brail Echo logo" width="220" />
+  <img src="assets/Brail-Echo-Logo.png" alt="Brail Echo logo" width="260" />
   <h1>Brail Echo</h1>
   <p><strong>Your PC. Your Voice. Your Control.</strong></p>
   <p>An offline-first Windows voice assistant and automation platform by Brail Studio.</p>
