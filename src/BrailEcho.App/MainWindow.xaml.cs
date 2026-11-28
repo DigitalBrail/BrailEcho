@@ -116,6 +116,7 @@ public partial class MainWindow : Window
     private void ConversationList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loadingSettings || ConversationList.SelectedItem is not ConversationSession selected || ReferenceEquals(selected, _activeConversation)) return;
+        if (_sending) { ConversationList.SelectedItem = _activeConversation; return; }
         SaveConversations();
         _activeConversation = selected;
         _history.Clear();
@@ -406,8 +407,8 @@ public partial class MainWindow : Window
                     MicrophoneStatus.Text = "WAKE WORD DETECTED · SPEAK NOW";
                 });
             };
-            engine.RecognizeAsync(RecognizeMode.Multiple);
             _wakeRecognizer = engine;
+            engine.RecognizeAsync(RecognizeMode.Multiple);
             MicrophoneStatus.Text = "WAKE WORD ARMED · SAY ‘BRAIL ECHO’";
         }
         catch (Exception ex)
@@ -456,7 +457,7 @@ public partial class MainWindow : Window
                 if (!ReferenceEquals(_recognizer, recognizer)) return;
                 _recognizer = null;
                 recognizer.Dispose();
-                MicrophoneButton.Content = "Start listening";
+                MicrophoneButton.Content = _settings.PushToTalkEnabled ? "Hold to talk" : "Start listening";
                 MicrophoneStatus.Text = "MICROPHONE OFF";
                 if (_settings.WakeWordEnabled && !_shuttingDown) StartWakeWordMonitor();
             });
@@ -471,8 +472,9 @@ public partial class MainWindow : Window
         {
             _recognizer?.Dispose();
             _recognizer = null;
-            MicrophoneButton.Content = "Start listening";
+            MicrophoneButton.Content = _settings.PushToTalkEnabled ? "Hold to talk" : "Start listening";
             MicrophoneStatus.Text = "MICROPHONE OFF";
+            if (_settings.WakeWordEnabled && !_shuttingDown) StartWakeWordMonitor();
             MessageBox.Show(ex.Message, "Microphone unavailable", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
