@@ -142,6 +142,7 @@
                                 <TextBlock Text="For OpenAI-compatible APIs, enter the provider's base URL and model. Leave the key empty when updating a provider to keep its existing key." Foreground="#7188A3" FontSize="11" TextWrapping="Wrap"/>
                                 <WrapPanel Margin="0,12,0,0">
                                     <Button Content="Save provider" Click="SaveProvider_Click"/>
+                                    <Button Content="Test connection" Click="TestProvider_Click" Background="#26394F" Margin="8,5,0,5"/>
                                     <Button Content="Use selected provider" Click="ActivateProvider_Click" Background="#145C78" Margin="10,5,0,5"/>
                                     <Button Content="Delete selected" Click="DeleteProvider_Click" Background="#573044" Margin="10,5,0,5"/>
                                 </WrapPanel>
