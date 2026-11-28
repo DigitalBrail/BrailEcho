@@ -69,7 +69,7 @@ dotnet build src/BrailEcho.App/BrailEcho.App.csproj -c Release
 dotnet run --project src/BrailEcho.App/BrailEcho.App.csproj
 ```
 
-The initial commit establishes the application shell and project structure. Voice recognition, command execution, automation, and AI integrations are roadmap features and are not yet implemented.
+The current desktop foundation includes a branded WPF dashboard, an AI chat page, configurable BYOK API providers, Windows DPAPI-protected API keys, OpenAI Chat Completions-compatible requests, allow-listed local actions, and optional speech output. Microphone capture, offline speech recognition, wake-word detection, Automation Studio, and plugins remain in development.
 
 ## Security principles
 
@@ -79,15 +79,15 @@ The initial commit establishes the application shell and project structure. Voic
 - Make listening state visible; never record secretly.
 - Keep cloud processing opt-in and API credentials out of source control.
 
-See [SECURITY.md](SECURITY.md) for reporting guidance and [docs/PRD.md](docs/PRD.md) for the product requirements.
+See [SECURITY.md](SECURITY.md) for reporting guidance, [docs/BYOK.md](docs/BYOK.md) for API-key setup, and [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones.
 
 ## Roadmap
 
-1. Foundation: WPF shell, MVVM, settings, persistence, action registry.
+1. Desktop foundation and BYOK AI chat (in progress).
 2. Basic voice: microphone, push-to-talk, offline recognition, TTS, core commands.
-3. Basic release: wake word, aliases, privacy controls, installer, tests.
+3. Wake word, aliases, privacy controls, installer, and tests.
 4. Smart assistant: intent interpretation and optional local AI.
-5. Automation Studio: workflows, triggers, conditions, logs.
+5. Automation Studio: workflows, triggers, conditions, and logs.
 6. Plugin system: extension contracts and permission management.
 7. Stable release: security, compatibility, performance, and installer testing.
 
