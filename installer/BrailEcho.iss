@@ -21,7 +21,6 @@ ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
 OutputDir=..\\artifacts
 OutputBaseFilename=BrailEcho-Setup-x64
-SetupIconFile=..\\assets\\Brail-Echo-Icon.ico
 UninstallDisplayIcon={app}\\{#AppExeName}
 WizardStyle=modern
 Compression=lzma2
