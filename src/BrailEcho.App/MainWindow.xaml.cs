@@ -127,6 +127,31 @@ public partial class MainWindow : Window
         catch (Exception ex) { ProviderFeedback.Text = ex.Message; }
     }
 
+
+    private async void TestProvider_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var provider = new ProviderProfile
+            {
+                Name = ProviderName.Text.Trim(),
+                BaseUrl = ProviderUrl.Text.Trim(),
+                Model = ProviderModel.Text.Trim()
+            };
+            var key = ProviderKey.Password;
+            if (string.IsNullOrWhiteSpace(key) && ProviderList.SelectedItem is ProviderProfile selected)
+                key = _secretStore.Read(selected.SecretId) ?? "";
+            if (string.IsNullOrWhiteSpace(key))
+                throw new InvalidOperationException("Enter an API key to test this provider.");
+
+            ProviderFeedback.Text = "Testing connection…";
+            var client = new OpenAiCompatibleClient(_httpClient);
+            var answer = await client.SendAsync(provider, key, [ChatMessage.User("Reply with OK only.")]);
+            ProviderFeedback.Text = $"Connection successful. Model response: {answer}";
+        }
+        catch (Exception ex) { ProviderFeedback.Text = "Connection test failed: " + ex.Message; }
+    }
+
     private void ActivateProvider_Click(object sender, RoutedEventArgs e)
     {
         if (ProviderList.SelectedItem is not ProviderProfile provider)
