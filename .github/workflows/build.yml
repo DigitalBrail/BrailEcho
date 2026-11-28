@@ -70,9 +70,7 @@ jobs:
 
           Compress-Archive -Path "artifacts/BrailEcho-win-x64/*" -DestinationPath "artifacts/BrailEcho-win-x64.zip" -CompressionLevel Optimal
           $hash = (Get-FileHash "artifacts/BrailEcho-win-x64.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
-          $installerHash = (Get-FileHash "artifacts/BrailEcho-Setup-x64.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  BrailEcho-win-x64.zip" | Set-Content -Path "artifacts/SHA256SUMS.txt" -Encoding ascii
-          "$installerHash  BrailEcho-Setup-x64.exe" | Add-Content -Path "artifacts/SHA256SUMS.txt" -Encoding ascii
 
       - name: Install Inno Setup
         shell: pwsh
@@ -85,6 +83,12 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup compiler not found: $iscc" }
           & $iscc "/DAppVersion=0.1.${{ github.run_number }}" "/DSourceDir=$((Resolve-Path 'artifacts/BrailEcho-win-x64').Path)" "installer/BrailEcho.iss"
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed with exit code $LASTEXITCODE" }
+
+      - name: Add installer checksum
+        shell: pwsh
+        run: |
+          $installerHash = (Get-FileHash "artifacts/BrailEcho-Setup-x64.exe" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$installerHash  BrailEcho-Setup-x64.exe" | Add-Content -Path "artifacts/SHA256SUMS.txt" -Encoding ascii
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
