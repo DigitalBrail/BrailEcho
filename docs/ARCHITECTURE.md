@@ -26,4 +26,4 @@ Brail Echo is organized as independent modules so speech, intelligence, automati
 
 ## Implementation status
 
-The current repository contains the initial WPF application shell and build workflow. The modules above are architectural targets; they are not all implemented yet.
+The WPF application currently provides BYOK chat, DPAPI-protected credentials and conversation history, a separate encrypted multi-conversation store, Windows local speech recognition, push-to-talk, an opt-in wake-word monitor, local allow-listed actions, and manually triggered workflows. The wake-word feature uses the installed Windows recognizer and remains opt-in because it requires continuous microphone access. The broader module boundaries above remain architectural targets; Vosk/Sherpa-ONNX model packaging, advanced intent planning, scheduled automation, and plugin execution are not yet implemented.
