@@ -33,6 +33,7 @@ public partial class MainWindow : Window
     {
         _settings = _settingsStore.Load();
         foreach (var provider in _settings.Providers) _providers.Add(provider);
+        SpeakResponsesCheck.IsChecked = _settings.SpeakResponses;
         RefreshProviderStatus();
         if (_providers.Count > 0) ProviderList.SelectedIndex = 0;
     }
@@ -213,8 +214,16 @@ public partial class MainWindow : Window
 
     private void Speak(string text)
     {
+        if (!_settings.SpeakResponses) return;
         try { _speech.SpeakAsyncCancelAll(); _speech.SpeakAsync(text); }
         catch { /* Speech output is optional; text remains available. */ }
+    }
+
+    private void SpeakResponsesChanged(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded) return;
+        _settings.SpeakResponses = SpeakResponsesCheck.IsChecked == true;
+        SaveSettings();
     }
 
     private void Calculator_Click(object sender, RoutedEventArgs e) => RunLocal("open calculator");
