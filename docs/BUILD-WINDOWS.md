@@ -38,4 +38,4 @@ Every push to `main` or `develop` builds the application. Pushes and manual work
 
 - The app currently targets Windows x64.
 - API keys are encrypted for the current Windows user and cannot be transferred by copying the settings folder to another Windows account.
-- Microphone capture and offline speech recognition are not included in this initial foundation yet.
+- Speech input uses an installed Windows speech recognizer. Available languages and offline capability depend on the recognizers and language packs installed in Windows; a bundled offline speech model is a later milestone.
