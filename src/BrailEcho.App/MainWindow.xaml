@@ -20,6 +20,7 @@
                     <Button Content="⌂   Overview" Click="Overview_Click" HorizontalContentAlignment="Left" Background="#17283B"/>
                     <Button Content="✧   AI Assistant" Click="Assistant_Click" HorizontalContentAlignment="Left" Background="Transparent"/>
                     <Button Content="⌘   Quick Actions" Click="Actions_Click" HorizontalContentAlignment="Left" Background="Transparent"/>
+                    <Button Content="▤   Automation Studio" Click="Automation_Click" HorizontalContentAlignment="Left" Background="Transparent"/>
                     <Button Content="⚿   API Providers" Click="Providers_Click" HorizontalContentAlignment="Left" Background="Transparent"/>
                     <Button Content="⚙   Settings" Click="Settings_Click" HorizontalContentAlignment="Left" Background="Transparent"/>
                 </StackPanel>
@@ -91,6 +92,42 @@
                         <Button Grid.Column="1" Content="Send  ➤" Click="Send_Click" Margin="12,0,0,0" Padding="22,10"/>
                     </Grid>
                 </Grid>
+
+                <ScrollViewer x:Name="AutomationPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                    <Grid MaxWidth="900" HorizontalAlignment="Left">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="1.2*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <Border Background="{StaticResource PanelBrush}" CornerRadius="18" Padding="22" Margin="0,0,12,0">
+                            <StackPanel>
+                                <TextBlock Text="WORKFLOW BUILDER" FontWeight="Bold" FontSize="13"/>
+                                <TextBlock Text="Create a sequence of safe, registered desktop actions. Workflows are saved locally." Foreground="#91A5BE" TextWrapping="Wrap" Margin="0,8,0,16"/>
+                                <TextBlock Text="Workflow name" Foreground="#AFC0D4"/><TextBox x:Name="WorkflowName" Text="New workflow"/>
+                                <TextBlock Text="Add action" Foreground="#AFC0D4"/>
+                                <ComboBox x:Name="AutomationActionPicker" Background="#0C1420" Foreground="#101820" Padding="8" Margin="0,5,0,10">
+                                    <ComboBoxItem Content="Open Calculator" Tag="open-calculator" IsSelected="True"/>
+                                    <ComboBoxItem Content="Open Notepad" Tag="open-notepad"/>
+                                    <ComboBoxItem Content="Open default browser" Tag="open-browser"/>
+                                </ComboBox>
+                                <Button Content="Add action to workflow" Click="AddWorkflowStep_Click" HorizontalAlignment="Left"/>
+                                <TextBlock Text="WORKFLOW STEPS" Foreground="#8299B3" FontWeight="Bold" FontSize="10" Margin="0,18,0,8"/>
+                                <ListBox x:Name="WorkflowStepsList" ItemsSource="{Binding}" DisplayMemberPath="Name" Height="180" Background="#0C1420" Foreground="#F4F8FF" BorderBrush="#2A3A50"/>
+                                <WrapPanel Margin="0,12,0,0">
+                                    <Button Content="New" Click="NewWorkflow_Click" Background="#26394F"/>
+                                    <Button Content="Save" Click="SaveWorkflow_Click" Margin="8,5,0,5"/>
+                                    <Button Content="Run workflow" Click="RunWorkflow_Click" Background="#145C78" Margin="8,5,0,5"/>
+                                    <Button Content="Delete" Click="DeleteWorkflow_Click" Background="#573044" Margin="8,5,0,5"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="WorkflowFeedback" Foreground="#64E7F2" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="18" Padding="22" Margin="12,0,0,0">
+                            <StackPanel>
+                                <TextBlock Text="SAVED WORKFLOWS" FontWeight="Bold" FontSize="13"/>
+                                <ListBox x:Name="WorkflowList" DisplayMemberPath="Name" SelectionChanged="WorkflowList_SelectionChanged" Height="380" Background="#0C1420" Foreground="#F4F8FF" BorderBrush="#2A3A50" Margin="0,12,0,0"/>
+                                <TextBlock Text="This first version supports manually triggered action sequences. Schedules, conditions, variables, and triggers are planned." Foreground="#8299B3" TextWrapping="Wrap" Margin="0,16,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </ScrollViewer>
 
                 <ScrollViewer x:Name="ProvidersPage" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
                     <StackPanel MaxWidth="760" HorizontalAlignment="Left">
