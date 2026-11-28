@@ -15,6 +15,10 @@ public sealed class AutomationService(CommandService commands)
                 "open-calculator" => "open calculator",
                 "open-notepad" => "open notepad",
                 "open-browser" => "open browser",
+                "open-explorer" => "open file explorer",
+                "open-task-manager" => "open task manager",
+                "open-settings" => "open settings",
+                "open-downloads" => "open downloads",
                 _ => throw new InvalidOperationException($"Unknown automation action: {step.ActionId}")
             };
             if (!commands.TryExecute(command, out var result))
