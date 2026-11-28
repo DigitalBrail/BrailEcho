@@ -226,7 +226,7 @@ public partial class MainWindow : Window
                 throw new InvalidOperationException("The saved API key is missing. Re-enter it in API Providers.");
             _history.Add(ChatMessage.User(prompt));
             var client = new OpenAiCompatibleClient(_httpClient);
-            var answer = await client.SendAsync(provider, key, _history);
+            var answer = await client.SendAsync(provider, key, _history.TakeLast(40).ToList());
             _history.Add(ChatMessage.Assistant(answer));
             _chatHistoryStore.Save(_history);
             AddChatBubble("BRAIL ECHO · " + provider.Model, answer, false);
@@ -243,8 +243,8 @@ public partial class MainWindow : Window
 
     private void ClearChat_Click(object sender, RoutedEventArgs e)
     {
-        if (_history.Count == 0) return;
-        if (MessageBox.Show("Clear the saved AI conversation on this PC?", "Clear chat",
+        if (ChatMessages.Children.Count <= 1 && _history.Count == 0) return;
+        if (MessageBox.Show("Clear the conversation shown in Brail Echo and delete its saved AI history?", "Clear chat",
             MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
 
         _history.Clear();
