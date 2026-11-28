@@ -91,7 +91,7 @@ The v0.2.0 development branch adds separate DPAPI-encrypted conversations, hold-
 - Make listening state visible; never record secretly.
 - Keep cloud processing opt-in and API credentials out of source control.
 
-See [docs/BUILD-WINDOWS.md](docs/BUILD-WINDOWS.md) for Windows build instructions, [docs/BYOK.md](docs/BYOK.md) for API-key setup, [docs/CHAT-HISTORY.md](docs/CHAT-HISTORY.md) for local conversation storage, [docs/BRAND-IDENTITY.md](docs/BRAND-IDENTITY.md) for the official visual identity, [docs/AUTOMATION.md](docs/AUTOMATION.md) for workflow usage, [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones, and [SECURITY.md](SECURITY.md) for reporting guidance.
+See [docs/BUILD-WINDOWS.md](docs/BUILD-WINDOWS.md) for Windows build instructions, [docs/BYOK.md](docs/BYOK.md) for API-key setup, [docs/CHAT-HISTORY.md](docs/CHAT-HISTORY.md) for local conversation storage, [docs/VOICE.md](docs/VOICE.md) for push-to-talk and wake-word setup, [docs/BRAND-IDENTITY.md](docs/BRAND-IDENTITY.md) for the official visual identity, [docs/AUTOMATION.md](docs/AUTOMATION.md) for workflow usage, [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones, and [SECURITY.md](SECURITY.md) for reporting guidance.
 
 ## Roadmap
 
