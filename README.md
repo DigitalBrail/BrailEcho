@@ -15,11 +15,11 @@ Brail Echo is a privacy-focused Windows desktop assistant designed to let you co
 
 **For normal installation, download Brail Echo only from the official [GitHub Releases](https://github.com/DigitalBrail/BrailEcho/releases/latest) page.**
 
-Each successful push to `main` automatically starts the Brail Echo Release Bot. It builds a self-contained Windows x64 application, packages it as `BrailEcho-win-x64.zip`, generates a SHA-256 checksum, and publishes a versioned GitHub Release with generated release notes. The latest release is marked as the default download.
+Each successful push to `main` automatically starts the Brail Echo Release Bot. It builds a self-contained Windows x64 application, packages it as `BrailEcho-win-x64.zip`, generates a SHA-256 checksum, and publishes a versioned GitHub Release with generated release notes. The latest release is marked as the default download and includes the guided Windows installer, portable ZIP, and SHA-256 checksums.
 
 1. Open [Latest Releases](https://github.com/DigitalBrail/BrailEcho/releases/latest).
-2. Download `BrailEcho-win-x64.zip`.
-3. Extract the ZIP and run `BrailEcho.exe`.
+2. Download `BrailEcho-Setup-x64.exe` for the guided installer, or `BrailEcho-win-x64.zip` for portable use.
+3. In the installer, choose the application folder and a separate data folder for settings, encrypted API keys, chat history, workflows, plugins, caches, and logs. The installer creates Start Menu shortcuts and an optional desktop shortcut.
 
 Pull requests and pushes to `develop` run build validation only; they do not publish releases. A release can also be started manually from **Actions → Brail Echo CI & Release → Run workflow** on the `main` branch.
 
