@@ -10,9 +10,7 @@ public sealed class ChatHistoryStore
 {
     private const int MaximumMessages = 500;
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
-    private readonly string _directory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "BrailStudio", "BrailEcho");
+    private readonly string _directory = StoragePaths.RootDirectory;
     private string FilePath => Path.Combine(_directory, "chat-history.bin");
 
     public List<ChatMessage> Load()
