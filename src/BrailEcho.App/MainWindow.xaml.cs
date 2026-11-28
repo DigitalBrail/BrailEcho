@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Net.Http;
 using System.Speech.Synthesis;
+using System.Speech.Recognition;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -16,6 +17,7 @@ public partial class MainWindow : Window
     private readonly CommandService _commands = new();
     private readonly HttpClient _httpClient = new() { Timeout = TimeSpan.FromSeconds(90) };
     private readonly SpeechSynthesizer _speech = new();
+    private SpeechRecognitionEngine? _recognizer;
     private readonly ObservableCollection<ProviderProfile> _providers = [];
     private readonly List<ChatMessage> _history = [];
     private AppSettings _settings = new();
@@ -26,7 +28,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         ProviderList.ItemsSource = _providers;
         Loaded += (_, _) => LoadSettings();
-        Closed += (_, _) => { _speech.Dispose(); _httpClient.Dispose(); };
+        Closed += (_, _) => { StopListening(); _speech.Dispose(); _httpClient.Dispose(); };
     }
 
     private void LoadSettings()
@@ -210,6 +212,73 @@ public partial class MainWindow : Window
         border.Child = stack;
         ChatMessages.Children.Add(border);
         ChatScroll.ScrollToEnd();
+    }
+
+    private void MicrophoneButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_recognizer is null) StartListening();
+        else StopListening();
+    }
+
+    private void StartListening()
+    {
+        try
+        {
+            var installed = SpeechRecognitionEngine.InstalledRecognizers();
+            var recognizerInfo = installed.FirstOrDefault()
+                ?? throw new InvalidOperationException("No Windows speech recognizer is installed. Add a speech language in Windows Settings.");
+            var recognizer = new SpeechRecognitionEngine(recognizerInfo);
+            recognizer.LoadGrammar(new DictationGrammar());
+            recognizer.SetInputToDefaultAudioDevice();
+            recognizer.SpeechRecognized += (_, args) =>
+            {
+                if (args.Result.Confidence < 0.45 || string.IsNullOrWhiteSpace(args.Result.Text)) return;
+                Dispatcher.BeginInvoke(() =>
+                {
+                    PromptInput.Text = args.Result.Text;
+                    PromptInput.CaretIndex = PromptInput.Text.Length;
+                    PromptInput.Focus();
+                    MicrophoneStatus.Text = "HEARD · REVIEW BEFORE SENDING";
+                });
+            };
+            recognizer.RecognizeCompleted += (_, _) => Dispatcher.BeginInvoke(() =>
+            {
+                if (_recognizer is null) MicrophoneStatus.Text = "MICROPHONE OFF";
+            });
+            recognizer.RecognizeAsync(RecognizeMode.Multiple);
+            _recognizer = recognizer;
+            MicrophoneButton.Content = "Stop listening";
+            MicrophoneStatus.Text = "● LISTENING · CLICK STOP WHEN FINISHED";
+            MicrophoneStatus.Foreground = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#64E7F2"));
+        }
+        catch (Exception ex)
+        {
+            _recognizer?.Dispose();
+            _recognizer = null;
+            MicrophoneButton.Content = "Start listening";
+            MicrophoneStatus.Text = "MICROPHONE OFF";
+            MessageBox.Show(ex.Message, "Microphone unavailable", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private void StopListening()
+    {
+        var recognizer = _recognizer;
+        _recognizer = null;
+        if (recognizer is not null)
+        {
+            try { recognizer.RecognizeAsyncCancel(); }
+            catch (InvalidOperationException) { }
+            recognizer.Dispose();
+        }
+        if (MicrophoneButton is not null)
+        {
+            MicrophoneButton.Content = "Start listening";
+            MicrophoneStatus.Text = "MICROPHONE OFF";
+            MicrophoneStatus.Foreground = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString("#8299B3"));
+        }
     }
 
     private void Speak(string text)
