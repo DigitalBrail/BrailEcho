@@ -9,10 +9,12 @@
 - Basic allow-listed local commands: calculator, Notepad, browser, time, date, help.
 - Optional Windows speech output.
 - Session-only chat history.
+- Explicit start/stop speech input using an installed Windows speech recognizer; recognized text is placed in the composer for review before sending.
+- Optional Windows speech output with a saved on/off preference.
 
 ## Next implementation milestones
 
-1. Microphone selection, push-to-talk capture, and offline speech-to-text.
+1. Dedicated offline speech model, configurable microphone selection, and push-to-talk capture.
 2. Wake-word mode with a visible listening indicator and explicit privacy controls.
 3. Structured intent/action registry with confirmation gates for sensitive operations.
 4. Persistent chat history and user-configurable retention.
