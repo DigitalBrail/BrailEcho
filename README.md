@@ -40,7 +40,7 @@ These are capability profiles, not paid editions.
 | Target | Windows 10 and Windows 11, x64 |
 | Framework | .NET 10 LTS |
 | Data | SQLite |
-| Offline speech | Vosk or Sherpa-ONNX (planned) |
+| Offline speech | Windows Speech Recognition engine (local language pack) |
 | Text-to-speech | Windows SAPI / local voices |
 | Tests | xUnit |
 | CI | GitHub Actions |
@@ -81,7 +81,7 @@ dotnet build src/BrailEcho.App/BrailEcho.App.csproj -c Release
 dotnet run --project src/BrailEcho.App/BrailEcho.App.csproj
 ```
 
-The current desktop foundation includes a branded WPF dashboard, an AI chat page with locally persisted DPAPI-encrypted conversation history, configurable BYOK API providers, Windows DPAPI-protected API keys, OpenAI Chat Completions-compatible requests, allow-listed local actions, manually triggered Automation Studio workflows, and optional Windows speech input/output. Explicit start/stop microphone input through an installed Windows speech recognizer and optional speech output are implemented. A dedicated offline speech model, wake-word detection, scheduled and conditional automation triggers, and plugins remain in development.
+The v0.2.0 development branch adds separate DPAPI-encrypted conversations, hold-to-talk mouse/Space controls, and an explicitly opt-in “Brail Echo” wake-word monitor. Voice recognition uses the locally installed Windows speech recognition engine and language pack; it does not stream audio to a cloud service. Wake-word mode keeps the microphone active while enabled and is visibly indicated in the assistant. Vosk/Sherpa-ONNX model packaging, advanced action planning, scheduled automation triggers, and plugin execution remain future work.
 
 ## Security principles
 
@@ -96,7 +96,7 @@ See [docs/BUILD-WINDOWS.md](docs/BUILD-WINDOWS.md) for Windows build instruction
 ## Roadmap
 
 1. Desktop foundation and BYOK AI chat (in progress).
-2. Basic voice: microphone, push-to-talk, offline recognition, TTS, core commands.
+2. Basic voice: local Windows recognition, push-to-talk, wake word, TTS, core commands.
 3. Wake word, aliases, privacy controls, installer, and tests.
 4. Smart assistant: intent interpretation and optional local AI.
 5. Automation Studio: workflows, triggers, conditions, and logs.
